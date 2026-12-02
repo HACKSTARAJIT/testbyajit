@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, BookOpen, ChevronRight, FolderOpen, XCircle } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, Flame, FolderOpen, XCircle } from "lucide-react";
+import { loadRepeatedItems, summarize } from "@/lib/repeatedMistakes";
 import { loadSubjects, loadOverviewCounts, type SubjectNode } from "@/lib/appTestMistakes";
 
 /**
@@ -17,6 +18,7 @@ export default function AppTestMistakes() {
   const [subjects, setSubjects] = useState<SubjectNode[]>([]);
   const [counts, setCounts] = useState({ active: 0, mastered: 0 });
   const [loading, setLoading] = useState(true);
+  const [repeated, setRepeated] = useState<number | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -25,6 +27,7 @@ export default function AppTestMistakes() {
       setSubjects(s);
       setCounts(c);
       setLoading(false);
+      loadRepeatedItems(user.id).then((r) => setRepeated(summarize(r).repeated)).catch(() => setRepeated(null));
     })();
   }, [user]);
 
@@ -63,6 +66,17 @@ export default function AppTestMistakes() {
           <p className="text-[11px] text-muted-foreground">Mastered</p>
         </div>
       </div>
+
+      <Link to="/app-test-mistakes/repeated" aria-label="Repeated Mistakes Intelligence">
+        <div className="btn-ripple glass-card flex items-center gap-4 rounded-2xl border border-destructive/30 p-4 transition-transform hover:scale-[1.01]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15 text-destructive"><Flame className="h-5 w-5" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">🔥 Repeated Mistakes Intelligence</p>
+            <p className="text-xs text-muted-foreground">{repeated == null ? "Loading…" : `${repeated} question${repeated !== 1 ? "s" : ""} wrong 2+ times`}</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" />
+        </div>
+      </Link>
 
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>

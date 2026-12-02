@@ -54,6 +54,7 @@ const PerformanceIntelligence = lazy(() => import("./pages/PerformanceIntelligen
 const AICoach = lazy(() => import("./pages/AICoach.tsx"));
 const AICoachChat = lazy(() => import("./pages/AICoachChat.tsx"));
 const AppTestMistakes = lazy(() => import("./pages/AppTestMistakes.tsx"));
+const AppTestRepeatedMistakes = lazy(() => import("./pages/AppTestRepeatedMistakes.tsx"));
 const Accountability = lazy(() => import("./pages/Accountability.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
 const StudyTime = lazy(() => import("./pages/StudyTime.tsx"));
@@ -145,6 +146,7 @@ const App = () => (
             <Route path="/analysis-import" element={<Navigate to="/app-test-mistakes" replace />} />
             <Route path="/ai-performance-center" element={<Navigate to="/app-test-mistakes" replace />} />
             <Route path="/app-test-mistakes" element={withLayout(<AppTestMistakes />)} />
+            <Route path="/app-test-mistakes/repeated" element={withLayout(<AppTestRepeatedMistakes />)} />
             <Route path="/selection-intelligence" element={<Navigate to="/app-test-mistakes" replace />} />
             <Route path="/accountability" element={withLayout(<Accountability />)} />
             <Route path="/performance" element={withLayout(<PerformanceIntelligence />)} />
