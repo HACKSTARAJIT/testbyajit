@@ -12,6 +12,7 @@ import {
   HomeHero, TodaysMission, QuickStats, AIRecommendation, WeeklyProgress,
   AchievementsRow, DailyChallenge, QuickActions, GoalsPanel, RecentActivity, OnboardingCards, HomeSkeleton,
 } from "@/components/home/HomeSections";
+import StudyTimeCard from "@/components/studytime/StudyTimeCard";
 import FloatingAIButton from "@/components/home/FloatingAIButton";
 import { APP_NAME } from "@/lib/brand";
 
@@ -62,10 +63,11 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-8">
       {home.loading ? <HomeSkeleton /> : (
         <>
           <HomeHero data={home} continueTo={continueTo} />
+          <StudyTimeCard />
           {isNewStudent ? <OnboardingCards /> : (
             <>
               <TodaysMission data={home} />
@@ -82,10 +84,10 @@ export default function StudentDashboard() {
         </>
       )}
 
-      <Card className="border-secondary/30 bg-gradient-to-br from-secondary/10 to-primary/5">
+      <Card className="border-border bg-card">
         <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-warm text-secondary-foreground shadow-md">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
               <Smartphone className="h-6 w-6" />
             </div>
             <div>
@@ -97,7 +99,7 @@ export default function StudentDashboard() {
               </p>
             </div>
           </div>
-          <Button onClick={handleDownload} disabled={downloading} size="lg" className="w-full bg-gradient-warm shadow-md hover:opacity-90 sm:w-auto">
+          <Button onClick={handleDownload} disabled={downloading} size="lg" className="w-full sm:w-auto">
             <Download className="mr-1 h-5 w-5" /> {downloading ? "Preparing..." : "Download Android App"}
           </Button>
         </CardContent>

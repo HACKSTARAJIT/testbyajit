@@ -1,5 +1,11 @@
 
 ## Current tasks
+- [ ] Audit all accessible routes and existing shared UI for the complete visual transformation
+- [ ] Establish consistent light/dark tokens, typography, shared controls and accessible states
+- [ ] Redesign desktop sidebar, tablet drawer and mobile bottom navigation without changing routes
+- [ ] Transform Home, dashboard, mistake modules, trackers, AI, admin and learning screens
+- [ ] Polish shared CBT, results, attempt history and read-only solutions without changing engine logic
+- [ ] Verify responsive routes, navigation, themes and existing behavior; document honest coverage and limitations
 - [x] Add unlimited completed-attempt cards with stable attempt numbers and per-attempt Solution Mode
 - [x] Keep reattempts fresh, submissions idempotent, incomplete resume separate and solution reviews read-only
 - [x] Verify two saved attempts, independent answers/stats/filters, fresh-session persistence, 390px layouts, saved-answer resume and App Test Mistakes submission integration; 51 tests pass

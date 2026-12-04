@@ -35,24 +35,24 @@ export function StudyTimeCard() {
 
   return (
     <Link to="/study-time" className="block">
-      <Card className="border-border/60 bg-card/60 backdrop-blur transition-transform active:scale-[0.99]">
-        <CardContent className="p-4">
+      <Card className="border-border bg-card transition-colors hover:border-primary/40">
+        <CardContent className="p-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <Timer className="h-4 w-4 text-primary" /> Today's Study
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Timer className="h-4 w-4 text-success" /> Today's Study
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-primary">{formatDuration(seconds)}</p>
+          <p className="mt-3 text-3xl font-semibold tabular-nums text-foreground">{formatDuration(seconds)}</p>
           {goal ? (
             <>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">Goal {formatShort(goal)} · {pct}%</p>
             </>
           ) : (
-            <p className="mt-1 text-[11px] text-muted-foreground">Tap to log your study time</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">No daily goal set</p>
           )}
         </CardContent>
       </Card>
