@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -76,26 +77,21 @@ export default function StudyTime() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-24">
-      <header className="mb-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Timer className="h-6 w-6 text-primary" /> Study Time
-        </h1>
-        <p className="text-sm text-muted-foreground">Track how long you actually study, every day.</p>
-      </header>
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <PageHeader eyebrow="Preparation" title="Study Time" description="Every hour of focused preparation, in one place." />
 
       {/* Sticky today summary */}
-      <Card className="sticky top-16 z-20 mb-4 border-border/60 bg-card/80 backdrop-blur">
-        <CardContent className="p-4">
+      <Card className="border-border bg-card">
+        <CardContent className="p-5 sm:p-6">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Today · {prettyDate(today)}</p>
-          <p className="mt-1 text-3xl font-bold text-primary">{formatDuration(todayTotal)}</p>
+          <p className="mt-3 text-4xl font-semibold tabular-nums text-foreground">{formatDuration(todayTotal)}</p>
           {goalPct !== null && (
             <>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalPct}%` }} />
+                <div className="h-full rounded-full bg-success transition-all" style={{ width: `${goalPct}%` }} />
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Goal {formatShort(goals.daily_goal_seconds!)} · {goalPct}%
+                Goal {formatShort(goals.daily_goal_seconds ?? 0)} · {goalPct}%
               </p>
             </>
           )}
@@ -108,7 +104,7 @@ export default function StudyTime() {
       </Card>
 
       <div className="mb-4 flex gap-2">
-        <Button size="lg" className="h-12 flex-1 gap-2" onClick={() => setAdding(true)}>
+        <Button size="lg" className="h-auto min-h-12 flex-1 gap-2 whitespace-normal py-3" onClick={() => setAdding(true)}>
           <Plus className="h-4 w-4" /> Add Today's Study Time
         </Button>
         <Dialog open={goalOpen} onOpenChange={setGoalOpen}>
@@ -142,14 +138,14 @@ export default function StudyTime() {
         </TabsList>
 
         <TabsContent value="today" className="mt-4 grid gap-3">
-          <Card className="border-border/60 bg-card/60 backdrop-blur">
+          <Card className="border-border bg-card">
             <CardHeader className="pb-3"><CardTitle className="text-base">Subjects studied today</CardTitle></CardHeader>
             <CardContent className="grid gap-2">
               {todaySubjects.length === 0 && (
                 <p className="text-sm text-muted-foreground">Nothing logged yet today. Tap “Add Today's Study Time”.</p>
               )}
               {todaySubjects.map((s) => (
-                <div key={s.key} className="flex items-center justify-between rounded-xl border bg-background/40 px-3 py-3">
+                <div key={s.key} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-3 py-3">
                   <span className="text-sm font-medium">{s.name}</span>
                   <span className="text-sm font-semibold text-primary">{formatDuration(s.seconds)}</span>
                 </div>
@@ -159,7 +155,7 @@ export default function StudyTime() {
               )}
             </CardContent>
           </Card>
-          <Card className="border-border/60 bg-card/60 backdrop-blur">
+          <Card className="border-border bg-card">
             <CardContent className="grid grid-cols-2 gap-2 p-4">
               <Mini icon={<Flame className="h-3.5 w-3.5" />} label="Current streak" value={`${current} days`} />
               <Mini icon={<Trophy className="h-3.5 w-3.5" />} label="Longest streak" value={`${longest} days`} />
@@ -196,7 +192,7 @@ export default function StudyTime() {
 function Mini({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="rounded-lg bg-muted/50 px-2 py-2">
-      <p className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+      <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
         {icon} {label}
       </p>
       <p className="mt-0.5 text-sm font-semibold">{value}</p>

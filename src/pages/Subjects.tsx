@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,34 +34,31 @@ export default function Subjects() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">विषय / Subjects</h1>
-        <p className="text-muted-foreground">Choose a subject to view chapters, notes & tests.</p>
-      </div>
+      <PageHeader eyebrow="Your library" title="Subjects / विषय" description="Chapters, study material and practice tests." />
 
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-9" placeholder="Search subjects... / विषय खोजें" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input aria-label="Search" className="h-11 pl-9" placeholder="Search subjects... / विषय खोजें" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((s) => (
             <Link key={s.id} to={`/subjects/${s.id}`}>
               <Card className="group h-full transition-shadow hover:shadow-md">
                 <CardContent className="flex items-start gap-3 p-5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-primary">
-                    <BookOpen className="h-5 w-5 text-primary-foreground" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <BookOpen className="h-5 w-5 text-primary" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="truncate font-semibold">{s.name}</h3>
+                      <h3 className="break-words font-semibold">{s.name}</h3>
                       <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
                     </div>
                     {s.name_hi && <p className="text-sm text-muted-foreground">{s.name_hi}</p>}

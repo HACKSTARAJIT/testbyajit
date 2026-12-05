@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { MetricCard } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Target, BarChart3, Brain } from 'lucide-react';
 
 export function PreparationNav() {
-  return <nav aria-label="Preparation pages" className="flex flex-wrap gap-2 border-b pb-4">
+  const location = useLocation();
+  return <nav aria-label="Preparation pages" className="flex max-w-full gap-2 overflow-x-auto border-b border-border pb-4">
     {[[ '/cgl-tier2-command-center', 'Command Center', Target ], ['/external-mock-tracker', 'External Mocks', BarChart3], ['/smart-revision-scheduler', 'Revision', Brain]].map(([to, label, Icon]) => {
-      const Symbol = Icon as typeof Target; return <Button key={String(to)} variant="outline" size="sm" asChild><Link to={String(to)}><Symbol className="mr-2 h-4 w-4" />{String(label)}</Link></Button>;
+      const Symbol = Icon as typeof Target; return <Button key={String(to)} variant={location.pathname === to ? "secondary" : "ghost"} size="sm" className="shrink-0" asChild><Link aria-current={location.pathname === to ? "page" : undefined} to={String(to)}><Symbol className="mr-2 h-4 w-4" />{String(label)}</Link></Button>;
     })}
   </nav>;
 }
@@ -25,5 +27,5 @@ export function NumericField({ label, value, onChange, min, max, step = 'any' }:
   return <Field label={label}><Input type="number" min={min} max={max} step={step} value={value ?? ''} onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))} /></Field>;
 }
 export function Metric({ label, value, detail }: { label: string; value: ReactNode; detail?: string }) {
-  return <div className="min-w-0 border-l-2 border-primary pl-3"><p className="text-xs text-muted-foreground">{label}</p><p className="break-words text-xl font-semibold">{value}</p>{detail && <p className="text-xs text-muted-foreground">{detail}</p>}</div>;
+  return <MetricCard label={label} value={value} detail={detail} />;
 }

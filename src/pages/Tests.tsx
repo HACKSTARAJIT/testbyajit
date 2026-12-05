@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,15 +67,12 @@ export default function Tests() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">अभ्यास टेस्ट / Practice Tests</h1>
-        <p className="text-muted-foreground">Attempt timed MCQ tests and track your scores.</p>
-      </div>
+      <PageHeader eyebrow="Test library" title="Practice Tests" description="अभ्यास टेस्ट · Practice at your pace or in exam conditions." />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search tests..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input aria-label="Search" className="h-11 pl-9" placeholder="Search tests..." value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <Select value={subject} onValueChange={setSubject}>
           <SelectTrigger className="sm:w-56"><SelectValue placeholder="All Subjects" /></SelectTrigger>
@@ -86,7 +84,7 @@ export default function Tests() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2">{[1, 2].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2">{[1, 2].map((i) => <Skeleton key={i} className="h-32 rounded-lg" />)}</div>
       ) : filtered.length === 0 ? (
         <Card><CardContent className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
           <ClipboardList className="h-10 w-10" /><p>No tests found.</p>
@@ -99,8 +97,8 @@ export default function Tests() {
             <Card key={t.id} className="flex flex-col transition-shadow hover:shadow-md">
               <CardContent className="flex flex-1 flex-col p-5">
                 <div className="mb-2 flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary">
-                    <ClipboardList className="h-4 w-4 text-primary-foreground" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                    <ClipboardList className="h-4 w-4 text-primary" />
                   </div>
                   {t.subjects?.name && <Badge variant="secondary">{t.subjects.name}</Badge>}
                   {!t.test_link && t.total_questions && <Badge className="gap-1"><Sparkles className="h-3 w-3" /> Online</Badge>}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { PageHeader, MetricCard } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -17,8 +18,8 @@ import {
 
 const TIER_CLASS: Record<MistakeTier, string> = {
   normal: "border-border text-muted-foreground",
-  repeated: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  high: "border-orange-500/50 bg-orange-500/15 text-orange-600 dark:text-orange-400",
+  repeated: "border-warning/30 bg-warning/10 text-warning",
+  high: "border-accent/30 bg-accent/10 text-accent",
   critical: "border-destructive/60 bg-destructive/15 text-destructive",
 };
 
@@ -83,32 +84,17 @@ export default function AppTestRepeatedMistakes() {
   }
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/app-test-mistakes")}>
         <ArrowLeft className="mr-1 h-4 w-4" /> App Test Mistakes
       </Button>
 
-      <div className="glass-card rounded-3xl p-5">
-        <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-destructive/15 p-3 text-destructive"><Flame className="h-6 w-6" /></div>
-          <div>
-            <h1 className="font-display text-xl font-bold sm:text-2xl">🔥 Repeated Mistakes Intelligence</h1>
-            <p className="text-xs text-muted-foreground">Wrong Count = submitted App Tests में गलत जवाब (skip, practice, solution review नहीं गिने जाते)</p>
-          </div>
-        </div>
+      <PageHeader eyebrow="Mistake intelligence" title="Repeated Mistakes" description="हर गलत जवाब की पूरी हिस्ट्री · Priority, patterns & progress" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {[["Total Repeated", summary.repeated], ["High Priority", summary.high], ["Critical", summary.critical], ["Wrong 2+ Times", summary.twoPlus], ["Wrong 4+ Times", summary.fourPlus]].map(([l, v]) => <MetricCard key={l as string} label={l as string} value={loading ? "—" : v} icon={<Flame />} className={l === "Critical" ? "text-destructive" : l === "High Priority" ? "text-accent" : undefined} />)}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[["Total Repeated", summary.repeated], ["High Priority", summary.high], ["Critical", summary.critical],
-          ["Wrong 2+ Times", summary.twoPlus], ["Wrong 4+ Times", summary.fourPlus]].map(([l, v]) => (
-          <div key={l as string} className="glass-card rounded-2xl p-3 text-center">
-            <p className="font-display text-2xl font-bold">{loading ? "—" : v}</p>
-            <p className="text-[11px] text-muted-foreground">{l}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="glass-card space-y-3 rounded-2xl p-4">
+      <div className="space-y-3 border-y border-border py-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select value={scope} onValueChange={(v) => setScope(v as PracticeScope)}>
             <SelectTrigger className="sm:w-56" aria-label="Practice scope"><SelectValue /></SelectTrigger>
@@ -119,7 +105,7 @@ export default function AppTestRepeatedMistakes() {
               <SelectItem value="critical">Critical Only</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="flex-1 rounded-xl" disabled={weakest.length === 0} onClick={startPractice}>
+          <Button className="h-auto min-h-11 flex-1 whitespace-normal py-3 leading-snug" disabled={weakest.length === 0} onClick={startPractice}>
             <Play className="mr-2 h-4 w-4" /> 🔥 Practice My Weakest Questions ({weakest.length})
           </Button>
         </div>
@@ -128,7 +114,7 @@ export default function AppTestRepeatedMistakes() {
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {COUNT_FILTERS.map(([k, l]) => (
-          <Button key={k} size="sm" variant={f.count === k ? "default" : "outline"} className="shrink-0 rounded-full"
+          <Button key={k} size="sm" variant={f.count === k ? "default" : "outline"} className="shrink-0 rounded-md"
             onClick={() => setF({ ...f, count: k })}>{l}</Button>
         ))}
       </div>
@@ -159,19 +145,19 @@ export default function AppTestRepeatedMistakes() {
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-lg" />)}</div>
       ) : visible.length === 0 ? (
-        <div className="glass-card rounded-3xl p-8 text-center text-sm text-muted-foreground">इस filter में कोई question नहीं।</div>
+        <div className="glass-card rounded-lg p-8 text-center text-sm text-muted-foreground">इस filter में कोई question नहीं।</div>
       ) : (
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">{visible.length} question{visible.length !== 1 ? "s" : ""}</p>
           {visible.map((i) => (
             <div key={i.question_id} data-testid="repeated-card"
-              className={`glass-card space-y-2 rounded-2xl border p-4 ${i.tier === "critical" ? "border-destructive/50" : "border-transparent"}`}>
+              className={`glass-card space-y-2 rounded-lg border p-4 ${i.tier === "critical" ? "border-destructive/50" : "border-border"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">{i.subject} → {i.chapter} · {i.test_name}</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {i.mastered && <Badge variant="outline" className="border-emerald-500/50 text-[10px] text-emerald-600 dark:text-emerald-400">Mastered</Badge>}
+                  {i.mastered && <Badge variant="outline" className="border-success/30 text-[10px] text-success">Mastered</Badge>}
                   {i.tier ? <Badge variant="outline" className={`text-[10px] ${TIER_CLASS[i.tier]}`}>{TIER_LABEL[i.tier]}</Badge>
                     : <Badge variant="outline" className="text-[10px]">Historical count unavailable</Badge>}
                 </div>
@@ -185,7 +171,7 @@ export default function AppTestRepeatedMistakes() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] text-muted-foreground">{i.mastered ? "Mastered" : "Active"} · Correct practice {i.practice_correct_count}/{APP_TEST_MASTERY_TARGET}</p>
-                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setOpen(i)}>View Question</Button>
+                <Button size="sm" variant="outline" className="rounded-md" onClick={() => setOpen(i)}>View Question</Button>
               </div>
             </div>
           ))}
@@ -203,7 +189,7 @@ function HistoryDialog({ item, userId, onClose }: { item: RepeatedItem; userId: 
   const optText = (k: string | null) => (k && q ? `${k}. ${q[`option_${k.toLowerCase()}`] ?? ""}` : "—");
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>🔥 Mistake History</DialogTitle></DialogHeader>
         {!data ? <Skeleton className="h-40" /> : (
           <div className="space-y-3 text-sm">
@@ -216,15 +202,15 @@ function HistoryDialog({ item, userId, onClose }: { item: RepeatedItem; userId: 
               <p>Mastery: <b>{item.mastered ? "Mastered" : "Active"}</b></p>
               <p>Correct practice: <b>{item.practice_correct_count}/{APP_TEST_MASTERY_TARGET}</b></p>
             </div>
-            <p className="text-xs">सही जवाब: <span className="font-medium text-emerald-600 dark:text-emerald-400">{optText(q?.correct_option ?? null)}</span></p>
-            {q?.explanation && <p className="rounded-xl bg-muted/40 p-2 text-xs text-muted-foreground">{q.explanation}</p>}
+            <p className="text-xs">सही जवाब: <span className="font-medium text-success">{optText(q?.correct_option ?? null)}</span></p>
+            {q?.explanation && <p className="rounded-md bg-muted/40 p-2 text-xs text-muted-foreground">{q.explanation}</p>}
             <div>
               <p className="mb-1 text-xs font-semibold">Wrong History (submitted App Tests)</p>
               {data.timeline.length === 0 ? <p className="text-xs text-muted-foreground">कोई saved attempt history नहीं मिली।</p> : (
                 <ol className="space-y-1">
                   {data.timeline.map((t, idx) => (
                     <li key={t.attempt_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/30 px-2 py-1.5 text-xs">
-                      <span>Attempt {idx + 1} — <b className={t.result === "wrong" ? "text-destructive" : t.result === "correct" ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}>
+                      <span>Attempt {idx + 1} — <b className={t.result === "wrong" ? "text-destructive" : t.result === "correct" ? "text-success" : "text-muted-foreground"}>
                         {t.result === "wrong" ? "Wrong" : t.result === "correct" ? "Correct" : "Skipped"}</b>
                         {t.result === "wrong" && t.selected && <span className="text-muted-foreground"> · chose {optText(t.selected)}</span>}</span>
                       <span className="text-muted-foreground">{fmt(t.at)}</span>

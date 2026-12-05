@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { APP_LOGO, APP_LOGO_ALT, APP_NAME } from "@/lib/brand";
 import { type SolutionFilter } from "@/lib/solutionFilters";
@@ -32,11 +32,11 @@ export function CircularTimer({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={label ?? "Time remaining"}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={4} className="fill-none stroke-white/15" />
+        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={4} className="fill-none stroke-border" />
         <circle
           cx={size / 2} cy={size / 2} r={r} strokeWidth={4} strokeLinecap="round"
           className={cn("fill-none transition-[stroke-dashoffset] duration-1000 ease-linear",
-            danger ? "stroke-destructive" : "stroke-white")}
+            danger ? "stroke-destructive" : "stroke-primary")}
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
         />
@@ -68,7 +68,7 @@ export function TestHeader({
   stats?: LiveStats; textSizeControl?: ReactNode; mobileTools?: ReactNode; onExit?: () => void;
 }) {
   return (
-    <header className="test-header sticky top-0 z-30 -mx-3 mb-3 border-b bg-background/95 px-3 py-2 backdrop-blur-xl sm:-mx-5 sm:px-5">
+    <header className="test-header sticky top-0 z-30 -mx-3 mb-3 border-b bg-card/95 px-3 py-2 backdrop-blur-xl sm:-mx-5 sm:px-5">
       <div className="mx-auto flex max-w-[1600px] items-center gap-2 md:gap-3">
         {onExit && (
           <Button type="button" variant="ghost" size="icon" onClick={onExit} aria-label="Exit test" className="h-11 w-11 shrink-0 md:hidden">
@@ -107,9 +107,9 @@ export function TestHeader({
         {/* Inline stat strip (desktop) */}
         {stats && (
           <div className="hidden shrink-0 items-center gap-5 px-3 xl:flex">
-            <HeaderStat label="Correct" value={stats.correct} tone="text-emerald-400" />
+            <HeaderStat label="Correct" value={stats.correct} tone="text-success" />
             <HeaderStat label="Wrong" value={stats.wrong} tone="text-destructive" />
-            <HeaderStat label="Skipped" value={stats.skipped} tone="text-amber-400" />
+            <HeaderStat label="Skipped" value={stats.skipped} tone="text-warning" />
             <HeaderStat label="Accuracy" value={`${stats.accuracy}%`} tone="text-foreground" />
             {stats.score !== undefined && (
               <HeaderStat label="Score" value={stats.score} tone="text-primary" />
@@ -164,15 +164,15 @@ export function TestTextSizeControl({
 }: ReturnType<typeof useTestTextSize> & { compact?: boolean }) {
   return (
     <div className={cn("inline-flex h-11 items-center overflow-hidden rounded-md border bg-card", compact && "h-10")} aria-label="Question text size">
-      <button type="button" onClick={decrease} disabled={!canDecrease} aria-label="Decrease question text size" className={cn("flex h-11 w-11 items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40", compact && "h-10 w-10")}>
+      <Button variant="ghost" type="button" onClick={decrease} disabled={!canDecrease} aria-label="Decrease question text size" className={cn("flex h-11 w-11 items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40", compact && "h-10 w-10")}>
         <Minus className="h-3.5 w-3.5" /><span className="text-xs font-bold">A</span>
-      </button>
-      <button type="button" onClick={reset} aria-label={`Question text size ${size.toUpperCase()}; reset to medium`} className={cn("flex h-11 min-w-11 items-center justify-center border-x px-2 text-xs font-bold hover:bg-muted", compact && "h-10 min-w-10")}>
+      </Button>
+      <Button variant="ghost" type="button" onClick={reset} aria-label={`Question text size ${size.toUpperCase()}; reset to medium`} className={cn("flex h-11 min-w-11 items-center justify-center border-x px-2 text-xs font-bold hover:bg-muted", compact && "h-10 min-w-10")}>
         {compact ? "A" : size.toUpperCase()}
-      </button>
-      <button type="button" onClick={increase} disabled={!canIncrease} aria-label="Increase question text size" className={cn("flex h-11 w-11 items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40", compact && "h-10 w-10")}>
+      </Button>
+      <Button variant="ghost" type="button" onClick={increase} disabled={!canIncrease} aria-label="Increase question text size" className={cn("flex h-11 w-11 items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40", compact && "h-10 w-10")}>
         <span className="text-sm font-bold">A</span><Plus className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -206,15 +206,15 @@ export function ExamProgressPanel({
   const cells: Array<[string, string | number, string]> = [
     ["Question", `${current}/${total}`, "text-primary"],
     ["Attempted", attempted, "text-foreground"],
-    ["Skipped", skipped, "text-amber-400"],
+    ["Skipped", skipped, "text-warning"],
   ];
-  if (marked !== undefined) cells.push(["Review", marked, "text-purple-300"]);
+  if (marked !== undefined) cells.push(["Review", marked, "text-accent"]);
   return (
     <div className={cn("grid grid-cols-4 gap-px overflow-hidden rounded-md border bg-border text-center", className)}>
       {cells.map(([label, value, tone]) => (
         <div key={label} className="bg-card px-1 py-2">
           <p className={cn("text-sm font-extrabold leading-none tabular-nums", tone)}>{value}</p>
-          <p className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
         </div>
       ))}
     </div>
@@ -223,21 +223,21 @@ export function ExamProgressPanel({
 
 export function LivePerformancePanel({ stats, className }: { stats: LiveStats; className?: string }) {
   const cells: Array<[string, string | number, string]> = [
-    ["Correct", stats.correct, "text-emerald-400"],
+    ["Correct", stats.correct, "text-success"],
     ["Wrong", stats.wrong, "text-destructive"],
     ["Skipped", stats.skipped, "text-muted-foreground"],
     ["Accuracy", `${stats.accuracy}%`, "text-primary"],
   ];
   if (stats.score !== undefined) cells.push(["Score", stats.score, "text-foreground"]);
-  if (stats.streak !== undefined) cells.push(["Streak", `🔥 ${stats.streak}`, "text-amber-400"]);
-  if (stats.bestStreak !== undefined) cells.push(["Best", stats.bestStreak, "text-amber-400"]);
+  if (stats.streak !== undefined) cells.push(["Streak", `🔥 ${stats.streak}`, "text-warning"]);
+  if (stats.bestStreak !== undefined) cells.push(["Best", stats.bestStreak, "text-warning"]);
   if (stats.remaining !== undefined) cells.push(["Left", stats.remaining, "text-muted-foreground"]);
   return (
     <div className={cn("grid grid-cols-4 gap-px overflow-hidden rounded-md border bg-border text-center", className)}>
       {cells.map(([label, value, tone]) => (
         <div key={label} className="bg-card px-1 py-2">
           <p className={cn("text-sm font-extrabold leading-none tabular-nums", tone)}>{value}</p>
-          <p className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
         </div>
       ))}
     </div>
@@ -270,7 +270,7 @@ export function QuestionCard({
           </span>
         ))}
         {difficulty && (
-          <span className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+          <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning">
             {difficultyStars(difficulty)}
           </span>
         )}
@@ -310,7 +310,7 @@ export function OptionCard({
       disabled={disabled}
       aria-pressed={state === "selected" || state === "correct" || state === "wrong"}
       className={cn(
-        "test-option whitespace-normal font-normal disabled:opacity-100",
+        "test-option whitespace-normal text-foreground font-normal disabled:opacity-100",
         state === "selected" && "test-option-selected",
         state === "correct" && "test-option-correct",
         state === "wrong" && "test-option-wrong",
@@ -349,22 +349,22 @@ export function InsightCard({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const tones = {
-    muted: "border-white/10 bg-white/5",
+    muted: "border-border bg-muted/40",
     primary: "border-primary/25 bg-primary/10",
-    success: "border-emerald-500/25 bg-emerald-500/10",
-    warning: "border-amber-500/25 bg-amber-500/10",
+    success: "border-success/25 bg-success/5",
+    warning: "border-warning/25 bg-warning/5",
   } as const;
   return (
-    <div className={cn("overflow-hidden rounded-2xl border transition-colors", tones[tone])}>
-      <button
+    <div className={cn("overflow-hidden rounded-lg border transition-colors", tones[tone])}>
+      <Button variant="ghost"
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 p-3 text-left text-sm font-semibold"
+        aria-expanded={open} className="flex h-auto min-h-11 w-full justify-start gap-2 whitespace-normal p-3 text-left text-sm font-medium"
       >
         <Icon className="h-4 w-4 shrink-0 opacity-80" />
         <span className="flex-1">{title}</span>
         <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
-      </button>
+      </Button>
       {open && (
         <div className="animate-fade-in px-3 pb-3 text-sm leading-relaxed text-muted-foreground">
           {children}
@@ -392,9 +392,9 @@ export function AnswerFeedback({
     <div className="animate-fade-in space-y-2">
       <div
         className={cn(
-          "rounded-2xl border p-3 text-sm font-bold",
+          "rounded-lg border p-3 text-sm font-bold",
           correct
-            ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
+            ? "border-success/30 bg-success/10 text-success"
             : "border-destructive/30 bg-destructive/15 text-destructive",
         )}
       >
@@ -437,7 +437,7 @@ export function FloatingAIStatus({ text = "Watching your performance…" }: { te
 /* -------------------------------- Bottom nav ------------------------------- */
 export function TestBottomNav({ children }: { children: ReactNode }) {
   return (
-    <div className="test-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-2 pt-2 backdrop-blur-xl md:px-4">
+    <div className="test-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-2 pt-2 backdrop-blur-xl md:px-4">
       <div className="mx-auto grid w-full max-w-[1600px] grid-cols-3 gap-2">{children}</div>
     </div>
   );
@@ -447,20 +447,20 @@ export function TestBottomNav({ children }: { children: ReactNode }) {
 export type NavItemStatus = "answered" | "answered-marked" | "correct" | "wrong" | "marked" | "skipped" | "unvisited";
 
 const NAV_STATUS_CLASS: Record<NavItemStatus, string> = {
-  correct: "border-emerald-500/60 bg-emerald-500/20 text-emerald-300",
-  answered: "border-emerald-500/60 bg-emerald-500/20 text-emerald-300",
+  correct: "border-success/30 bg-success/10 text-success",
+  answered: "border-info/30 bg-info/10 text-info",
   "answered-marked": "border-primary bg-primary/20 text-primary",
   wrong: "border-destructive/60 bg-destructive/20 text-destructive",
-  marked: "border-secondary/60 bg-secondary/15 text-secondary",
-  skipped: "border-amber-500/50 bg-amber-500/15 text-amber-300",
-  unvisited: "border-white/10 bg-white/5 text-muted-foreground",
+  marked: "border-accent/30 bg-accent/10 text-accent",
+  skipped: "border-warning/30 bg-warning/10 text-warning",
+  unvisited: "border-border bg-muted/40 text-muted-foreground",
 };
 
 const NAV_LEGEND: Array<[string, string]> = [
-  ["bg-emerald-500", "Answered"],
+  ["bg-info", "Answered"],
   ["bg-destructive", "Wrong"],
-  ["bg-amber-400", "Skipped"],
-  ["bg-secondary", "Review"],
+  ["bg-warning", "Skipped"],
+  ["bg-accent", "Review"],
   ["bg-primary", "Answered + Review"],
   ["bg-muted-foreground", "Not Visited"],
 ];
@@ -572,7 +572,7 @@ export function NavigatorPanel({
             const rawStatus = statusFor(i);
             const st = hideCorrectness && (rawStatus === "correct" || rawStatus === "wrong") ? "answered" : rawStatus;
             return (
-              <button
+              <Button variant="ghost"
                 key={i}
                 type="button"
                 onClick={() => onJump(i)}
@@ -585,7 +585,7 @@ export function NavigatorPanel({
                 )}
               >
                 {i + 1}
-              </button>
+              </Button>
             );
           })}
           {visible.length === 0 && (
@@ -597,7 +597,7 @@ export function NavigatorPanel({
       </div>
 
       <form
-        className="flex items-center gap-2 border-t border-white/10 pt-3"
+        className="flex items-center gap-2 border-t border-border pt-3"
         onSubmit={(e) => { e.preventDefault(); jump(parseInt(goTo, 10)); setGoTo(""); }}
       >
         <input
@@ -606,14 +606,14 @@ export function NavigatorPanel({
           inputMode="numeric"
           placeholder="Go to question"
           aria-label="Go to question number"
-          className="h-9 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-xs outline-none placeholder:text-muted-foreground focus:border-primary"
+          className="h-11 min-w-0 flex-1 rounded-md border border-border bg-muted/40 px-3 text-xs outline-none placeholder:text-muted-foreground focus:border-primary"
         />
-        <button
+        <Button variant="ghost"
           type="submit"
-          className="h-9 shrink-0 rounded-xl border border-primary/50 bg-primary/15 px-3 text-xs font-semibold text-primary"
+          className="h-11 shrink-0 rounded-md border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary"
         >
           Go
-        </button>
+        </Button>
       </form>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t pt-3 text-[10px] text-muted-foreground">
@@ -651,7 +651,7 @@ export function QuestionNavigator({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label="Open question navigator"
           className={cn(
@@ -665,15 +665,17 @@ export function QuestionNavigator({
           <span className="text-xs font-bold tabular-nums text-muted-foreground">
             {current + 1}/{total}
           </span>
-        </button>
+        </Button>
       </SheetTrigger>
       <SheetContent
         side={isMobile ? "bottom" : "right"}
         className={cn(
-          "border-white/10 bg-background/95 backdrop-blur-2xl",
+          "border-border bg-card/95 backdrop-blur-2xl",
           isMobile ? "h-[88dvh] rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" : "w-[340px] sm:max-w-sm",
         )}
       >
+        <SheetTitle className="sr-only">Question Navigator</SheetTitle>
+        <SheetDescription className="sr-only">Question states and navigation filters</SheetDescription>
         <NavigatorPanel
           total={total}
           current={current}
@@ -700,21 +702,21 @@ export function useFocusMode() {
 
 export function FocusModeButton({ focus, onToggle }: { focus: boolean; onToggle: () => void }) {
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       onClick={onToggle}
       aria-pressed={focus}
       title={focus ? "Exit Focus Mode" : "Focus Mode"}
       className={cn(
-        "inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors",
+        "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors",
         focus
           ? "border-primary bg-primary/20 text-primary"
-          : "border-white/10 bg-white/5 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+          : "border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground",
       )}
     >
       {focus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
       <span className="hidden lg:inline">{focus ? "Exit Focus" : "Focus Mode"}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -787,7 +789,7 @@ export function AIAnalyzingLoader({ active = true }: { active?: boolean }) {
           </li>
         ))}
       </ul>
-      <div className="h-1 overflow-hidden rounded-full bg-white/10">
+      <div className="h-1 overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-gradient-neon transition-all duration-700"
           style={{ width: `${((step + 1) / AI_STEPS.length) * 100}%` }}
@@ -802,16 +804,10 @@ export function ResultHero({
   title, score, total, grade, xp,
 }: { title: string; score: string; total?: string; grade: string; xp: number }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-neon p-7 text-center text-white shadow-lg">
-      <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <p className="text-xs font-semibold uppercase tracking-widest text-white/80">Test Completed</p>
-      <h2 className="mt-1 font-display text-lg font-semibold text-white/90">{title}</h2>
-      <p className="mt-3 text-5xl font-extrabold tabular-nums">{score}{total ? <span className="text-2xl text-white/70"> / {total}</span> : null}</p>
-      <div className="mt-4 flex items-center justify-center gap-2 text-sm">
-        <span className="rounded-full bg-white/20 px-3 py-1 font-bold">Grade {grade}</span>
-        <span className="rounded-full bg-white/20 px-3 py-1 font-bold">+{xp} XP</span>
-      </div>
-    </div>
+    <section className="flex flex-col justify-between gap-6 border-b border-border py-6 sm:flex-row sm:items-center">
+      <div><p className="text-xs font-medium text-success">Test completed</p><h2 className="mt-2 text-xl font-semibold">{title}</h2><div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted px-2.5 py-1">Grade {grade}</span><span className="rounded-md border border-primary/20 bg-primary/5 px-2.5 py-1 text-primary">+{xp} XP</span></div></div>
+      <div className="shrink-0"><p className="text-xs text-muted-foreground">Your score</p><p className="mt-1 text-5xl font-semibold tabular-nums">{score}{total ? <span className="text-xl text-muted-foreground"> / {total}</span> : null}</p></div>
+    </section>
   );
 }
 
@@ -819,8 +815,8 @@ export function ResultStatGrid({ items }: { items: Array<{ label: string; value:
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {items.map((i) => (
-        <div key={i.label} className="test-glass p-4 text-center">
-          <p className="text-xl font-extrabold tabular-nums">{i.value}</p>
+        <div key={i.label} className="test-glass p-5 text-left">
+          <p className="text-2xl font-semibold tabular-nums">{i.value}</p>
           <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">{i.label}</p>
         </div>
       ))}

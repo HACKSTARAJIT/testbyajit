@@ -24,7 +24,7 @@ export function TestAttemptHistory({
   return (
     <section className="space-y-3" aria-labelledby="previous-attempts-heading">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="previous-attempts-heading" className="flex items-center gap-2 text-lg font-bold">
+        <h2 id="previous-attempts-heading" className="flex items-center gap-2 text-lg font-semibold">
           <History className="h-5 w-5 text-primary" /> Previous Attempts
         </h2>
         <Badge variant="secondary">{completed.length} completed</Badge>
@@ -36,13 +36,13 @@ export function TestAttemptHistory({
           return (
             <article
               key={attempt.id}
-              className="rounded-2xl border bg-card/70 p-4 shadow-sm"
+              className="rounded-lg border border-border bg-card p-5 shadow-sm"
               data-testid={`attempt-card-${attempt.attemptNumber}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold">Attempt {attempt.attemptNumber}</h3>
+                    <h3 className="font-semibold">Attempt {attempt.attemptNumber}</h3>
                     {index === 0 && <Badge variant="outline" className="text-[10px]">Latest</Badge>}
                   </div>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -80,9 +80,9 @@ export function TestAttemptHistory({
 
 function AttemptMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/50 p-2">
-      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-bold">{value}</dd>
+    <div className="border-t border-border pt-3">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-semibold">{value}</dd>
     </div>
   );
 }
