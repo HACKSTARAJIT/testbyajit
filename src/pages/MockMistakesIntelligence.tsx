@@ -42,9 +42,9 @@ type Report = {
 
 const CONDITION: Record<string, { label: string; dot: string; cls: string }> = {
   critical: { label: "Critical Attention Required", dot: "🔴", cls: "text-destructive" },
-  high: { label: "High Priority", dot: "🟠", cls: "text-orange-400" },
-  medium: { label: "Needs Improvement", dot: "🟡", cls: "text-yellow-400" },
-  improving: { label: "Improving", dot: "🔵", cls: "text-sky-400" },
+  high: { label: "High Priority", dot: "🟠", cls: "text-warning" },
+  medium: { label: "Needs Improvement", dot: "🟡", cls: "text-warning" },
+  improving: { label: "Improving", dot: "🔵", cls: "text-info" },
   insufficient: { label: "Insufficient Evidence", dot: "⚪", cls: "text-muted-foreground" },
 };
 
@@ -54,7 +54,7 @@ function cond(v?: string) {
 
 function Card({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="glass-card space-y-3 rounded-2xl p-4">
+    <div className="glass-card space-y-3 rounded-lg p-4">
       <p className="flex items-center gap-2 font-semibold">{icon}{title}</p>
       {children}
     </div>
@@ -121,30 +121,30 @@ export default function MockMistakesIntelligence() {
   const t = report?.totals;
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/mock-mistakes")}>
         <ArrowLeft className="mr-1 h-4 w-4" /> Mock Mistakes
       </Button>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3"><Brain className="h-6 w-6" /></div>
+          <div className="rounded-lg bg-muted/50 p-3"><Brain className="h-6 w-6" /></div>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold">🧠 AJIT AI Intelligence</h1>
-            <p className="text-sm text-white/85">सिर्फ आपके imported Mock Mistakes से बनी व्यक्तिगत सलाह</p>
+            <h1 className="font-display text-2xl font-semibold">🧠 AJIT AI Intelligence</h1>
+            <p className="text-sm text-foreground">सिर्फ आपके imported Mock Mistakes से बनी व्यक्तिगत सलाह</p>
           </div>
         </div>
         {t && (
-          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-white/90">
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.questions}</b>प्रश्न</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.mocks}</b>Mocks</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.practiced}</b>Practiced</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.improved}</b>सुधरे</div>
+          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-foreground">
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.questions}</b>प्रश्न</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.mocks}</b>Mocks</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.practiced}</b>Practiced</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.improved}</b>सुधरे</div>
           </div>
         )}
       </div>
 
-      <Button onClick={run} disabled={running} className="w-full rounded-2xl">
+      <Button onClick={run} disabled={running} className="w-full rounded-lg">
         {running ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
         {running ? "AJIT AI आपकी गलतियाँ पढ़ रहा है..." : report ? "फिर से विश्लेषण करें" : "AJIT AI विश्लेषण शुरू करें"}
       </Button>
@@ -155,12 +155,12 @@ export default function MockMistakesIntelligence() {
         </p>
       )}
 
-      {error && <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
+      {error && <p className="rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
 
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-lg" />)}</div>
       ) : !report ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           <Brain className="mx-auto h-10 w-10" />
           <p className="mt-3 font-semibold">अभी कोई विश्लेषण नहीं है</p>
           <p className="mt-1 text-sm">ऊपर बटन दबाइए — AJIT AI आपके imported Wrong/Skipped प्रश्नों को पढ़कर बताएगा कि गलती क्यों हो रही है और अब क्या करना है।</p>
@@ -188,7 +188,7 @@ export default function MockMistakesIntelligence() {
               ) : null}
               {report.priorities?.next?.length ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-orange-400">🟠 उसके बाद</p>
+                  <p className="text-sm font-semibold text-warning">🟠 उसके बाद</p>
                   {report.priorities.next.map((p, i) => (
                     <div key={i} className="rounded-xl bg-muted/40 p-3">
                       <p className="text-sm font-medium">{p.area}</p>
@@ -210,7 +210,7 @@ export default function MockMistakesIntelligence() {
                   {(s.areas ?? []).map((a, k) => {
                     const ac = cond(a.condition);
                     return (
-                      <div key={k} className="rounded-2xl bg-muted/40 p-4">
+                      <div key={k} className="rounded-lg bg-muted/40 p-4">
                         <p className="font-semibold">{ac.dot} {a.area}</p>
                         <p className={`text-xs ${ac.cls}`}>{ac.label}</p>
                         {a.pattern && <p className="mt-2 text-sm"><b>पैटर्न: </b>{a.pattern}</p>}
@@ -228,7 +228,7 @@ export default function MockMistakesIntelligence() {
           })}
 
           {report.repeat_patterns?.length ? (
-            <Card title="बार-बार दिखाई देने वाले पैटर्न" icon={<Flame className="h-4 w-4 text-orange-400" />}>
+            <Card title="बार-बार दिखाई देने वाले पैटर्न" icon={<Flame className="h-4 w-4 text-warning" />}>
               <ul className="space-y-2 text-sm">
                 {report.repeat_patterns.map((r, i) => (
                   <li key={i} className="rounded-xl bg-muted/40 p-3">
@@ -257,7 +257,7 @@ export default function MockMistakesIntelligence() {
           ) : null}
 
           {report.improvements?.length ? (
-            <Card title="🟢 Improvement Detected" icon={<TrendingUp className="h-4 w-4 text-emerald-400" />}>
+            <Card title="🟢 Improvement Detected" icon={<TrendingUp className="h-4 w-4 text-success" />}>
               <ul className="space-y-2 text-sm">
                 {report.improvements.map((im, i) => (
                   <li key={i} className="rounded-xl bg-muted/40 p-3">
@@ -286,9 +286,9 @@ export default function MockMistakesIntelligence() {
           ) : null}
 
           {report.selection_focus?.length ? (
-            <div className="rounded-3xl bg-gradient-royal p-5 text-white shadow-lg">
+            <div className="rounded-lg border-l-2 border-primary bg-primary/5 p-5 text-foreground">
               <p className="font-display text-lg font-bold">🎯 SELECTION FOCUS</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/90">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
                 {report.selection_focus.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
             </div>

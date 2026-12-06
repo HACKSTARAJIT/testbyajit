@@ -43,7 +43,7 @@ export default function MockMistakesActionPractice() {
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [user, key]);
 
   if (loading) {
-    return <div className="space-y-3"><Skeleton className="h-32 rounded-3xl" /><Skeleton className="h-48 rounded-2xl" /></div>;
+    return <div className="space-y-3"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-48 rounded-lg" /></div>;
   }
 
   const p = priorityOf(action?.priority);
@@ -59,7 +59,7 @@ export default function MockMistakesActionPractice() {
       </Button>
 
       {!user || !action || questions.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           इस action के प्रश्न अभी उपलब्ध नहीं हैं। Action Plan दोबारा बनाएँ।
         </div>
       ) : running ? (
@@ -77,24 +77,24 @@ export default function MockMistakesActionPractice() {
         />
       ) : (
         <>
-          <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
-            <p className="text-xs text-white/75">
+          <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
+            <p className="text-xs text-foreground">
               {p.dot} {action.subject} · {action.chapter} → {action.topic}
             </p>
             <h1 className="font-display text-xl font-bold">{action.title}</h1>
-            <p className="text-sm text-white/85">
+            <p className="text-sm text-foreground">
               {questions.length} imported प्रश्न · {ACTION_LABEL[action.action_type] ?? "अभ्यास"}
             </p>
           </div>
 
           {action.why && (
-            <div className="glass-card rounded-2xl p-4 text-sm">
+            <div className="glass-card rounded-lg p-4 text-sm">
               <p className="mb-1 text-xs font-semibold text-muted-foreground">क्यों?</p>
               <p className="leading-relaxed">{action.why}</p>
             </div>
           )}
 
-          <Button className="w-full rounded-2xl" onClick={() => setRunning(true)}>
+          <Button className="w-full rounded-lg" onClick={() => setRunning(true)}>
             <Play className="mr-1 h-4 w-4" /> {attempts.length ? "फिर से अभ्यास करें" : "अभ्यास शुरू करें"}
           </Button>
 

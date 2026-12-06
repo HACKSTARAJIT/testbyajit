@@ -42,7 +42,7 @@ export default function Bookmarks() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <BookMarked className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Bookmarks / बुकमार्क</h1>
+        <h1 className="text-2xl font-semibold">Bookmarks / बुकमार्क</h1>
       </div>
 
       {items.length === 0 ? (

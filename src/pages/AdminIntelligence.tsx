@@ -50,11 +50,11 @@ export default function AdminIntelligence() {
         <span>Intelligence Center</span>
       </div>
       <div>
-        <h1 className="text-2xl font-bold">Admin Intelligence Center</h1>
+        <h1 className="text-2xl font-semibold">Admin Intelligence Center</h1>
         <p className="text-muted-foreground">Live view of every student's preparation journey.</p>
       </div>
       <Tabs defaultValue="overview">
-        <TabsList className="flex flex-wrap h-auto">
+        <TabsList className="flex w-full flex-nowrap">
           <TabsTrigger value="overview"><Sparkles className="mr-1 h-4 w-4" /> Overview</TabsTrigger>
           <TabsTrigger value="live"><Activity className="mr-1 h-4 w-4" /> Live Activity</TabsTrigger>
           <TabsTrigger value="students"><Users className="mr-1 h-4 w-4" /> Students</TabsTrigger>
@@ -74,7 +74,7 @@ function Stat({ label, value }: { label: string; value: any }) {
     <Card>
       <CardContent className="p-4">
         <div className="text-xs uppercase text-muted-foreground">{label}</div>
-        <div className="mt-1 text-2xl font-bold">{value}</div>
+        <div className="mt-1 text-2xl font-semibold">{value}</div>
       </CardContent>
     </Card>
   );

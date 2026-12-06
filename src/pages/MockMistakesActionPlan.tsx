@@ -68,11 +68,11 @@ export default function MockMistakesActionPlan() {
     const p = priorityOf(a.priority);
     const completed = Boolean(done[a.action_key]);
     return (
-      <div className={`glass-card space-y-3 rounded-2xl p-4 ${completed ? "opacity-70" : ""}`}>
+      <div className={`glass-card space-y-3 rounded-lg p-4 ${completed ? "opacity-70" : ""}`}>
         <div className="flex items-start gap-3">
           <button onClick={() => toggle(a)} className="mt-0.5 shrink-0" aria-label="mark done">
             {completed
-              ? <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+              ? <CheckCircle2 className="h-5 w-5 text-success" />
               : <Square className="h-5 w-5 text-muted-foreground" />}
           </button>
           <div className="min-w-0 flex-1 space-y-1">
@@ -94,7 +94,7 @@ export default function MockMistakesActionPlan() {
         {a.how && <p className="text-sm leading-relaxed text-muted-foreground">{a.how}</p>}
 
         <Button
-          className="w-full rounded-2xl"
+          className="w-full rounded-lg"
           variant={completed ? "secondary" : "default"}
           onClick={() => navigate(`/mock-mistakes/action-plan/${encodeURIComponent(a.action_key)}`)}
         >
@@ -108,32 +108,32 @@ export default function MockMistakesActionPlan() {
   const hasActions = (plan?.today?.length ?? 0) + (plan?.next?.length ?? 0) > 0;
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/mock-mistakes")}>
         <ArrowLeft className="mr-1 h-4 w-4" /> Mock Mistakes
       </Button>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3"><Target className="h-6 w-6" /></div>
+          <div className="rounded-lg bg-muted/50 p-3"><Target className="h-6 w-6" /></div>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold">🎯 ACTION PLAN</h1>
-            <p className="text-sm text-white/85">आपकी असली Mock Mistakes से बना अगला कदम</p>
+            <h1 className="font-display text-2xl font-semibold">🎯 ACTION PLAN</h1>
+            <p className="text-sm text-foreground">आपकी असली Mock Mistakes से बना अगला कदम</p>
           </div>
         </div>
         {t && (
-          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-white/90">
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.questions}</b>प्रश्न</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.mocks}</b>Mocks</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.unresolved}</b>बाकी</div>
-            <div className="rounded-xl bg-white/10 p-2"><b className="block text-base">{t.resolved}</b>सुलझे</div>
+          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-foreground">
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.questions}</b>प्रश्न</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.mocks}</b>Mocks</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.unresolved}</b>बाकी</div>
+            <div className="rounded-xl bg-muted/50 p-2"><b className="block text-base">{t.resolved}</b>सुलझे</div>
           </div>
         )}
       </div>
 
       <button
         onClick={() => navigate("/mock-mistakes/intelligence")}
-        className="btn-ripple glass-card flex w-full items-center gap-3 rounded-2xl p-3 text-left"
+        className="btn-ripple glass-card flex w-full items-center gap-3 rounded-lg p-3 text-left"
       >
         <Brain className="h-5 w-5 text-primary" />
         <p className="min-w-0 flex-1 truncate text-sm">
@@ -141,7 +141,7 @@ export default function MockMistakesActionPlan() {
         </p>
       </button>
 
-      <Button onClick={generate} disabled={running} className="w-full rounded-2xl">
+      <Button onClick={generate} disabled={running} className="w-full rounded-lg">
         {running ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
         {running ? "AJIT AI आपका Action Plan बना रहा है..." : plan ? "Action Plan अपडेट करें" : "Action Plan बनाएँ"}
       </Button>
@@ -153,43 +153,43 @@ export default function MockMistakesActionPlan() {
       )}
 
       {error && (
-        <div className="glass-card rounded-2xl border border-destructive/40 p-4 text-sm text-destructive">{error}</div>
+        <div className="glass-card rounded-lg border border-destructive/40 p-4 text-sm text-destructive">{error}</div>
       )}
 
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}</div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-lg" />)}</div>
       ) : !plan ? (
-        <div className="glass-card rounded-3xl p-8 text-center text-sm text-muted-foreground">
+        <div className="glass-card rounded-lg p-8 text-center text-sm text-muted-foreground">
           अभी कोई Action Plan नहीं बना है। ऊपर बटन दबाकर अपनी imported Mock Mistakes से आज का प्लान बनवाएँ।
         </div>
       ) : plan.insufficient_data || !hasActions ? (
-        <div className="glass-card rounded-3xl p-8 text-center text-sm text-muted-foreground">
+        <div className="glass-card rounded-lg p-8 text-center text-sm text-muted-foreground">
           {plan.overview || "अभी पर्याप्त Mock Mistakes data नहीं है। नए प्रश्न जुड़ने पर Action Plan अधिक सटीक होगा।"}
         </div>
       ) : (
         <div className="space-y-5">
           {plan.overview && (
-            <div className="glass-card rounded-2xl p-4 text-sm leading-relaxed">{plan.overview}</div>
+            <div className="glass-card rounded-lg p-4 text-sm leading-relaxed">{plan.overview}</div>
           )}
 
           {(plan.today?.length ?? 0) > 0 && (
             <section className="space-y-3">
               <h2 className="font-display text-lg font-bold">🔥 आज का मुख्य फोकस</h2>
-              {plan.today!.map((a) => <Item key={a.action_key} a={a} />)}
+              {plan.today?.map((a) => <Item key={a.action_key} a={a} />)}
             </section>
           )}
 
           {(plan.next?.length ?? 0) > 0 && (
             <section className="space-y-3">
               <h2 className="font-display text-lg font-bold">➡️ इसके बाद</h2>
-              {plan.next!.map((a) => <Item key={a.action_key} a={a} />)}
+              {plan.next?.map((a) => <Item key={a.action_key} a={a} />)}
             </section>
           )}
 
           {plan.improvement && (
-            <section className="glass-card space-y-2 rounded-2xl p-4">
+            <section className="glass-card space-y-2 rounded-lg p-4">
               <p className="flex items-center gap-2 font-semibold">
-                <TrendingUp className="h-4 w-4 text-emerald-400" /> 📈 हाल का सुधार
+                <TrendingUp className="h-4 w-4 text-success" /> 📈 हाल का सुधार
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">{plan.improvement}</p>
             </section>

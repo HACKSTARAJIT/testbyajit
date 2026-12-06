@@ -5,7 +5,7 @@ export function PracticeHistory({ attempts }: { attempts: AttemptRow[] }) {
   const stats = computeStats(attempts);
   if (!stats) {
     return (
-      <div className="glass-card rounded-3xl p-5 text-center text-sm text-muted-foreground">
+      <div className="glass-card rounded-lg p-5 text-center text-sm text-muted-foreground">
         अभी तक कोई attempt नहीं — पहला practice test शुरू करें।
       </div>
     );
@@ -13,7 +13,7 @@ export function PracticeHistory({ attempts }: { attempts: AttemptRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="glass-card grid grid-cols-2 gap-3 rounded-3xl p-5 sm:grid-cols-4">
+      <div className="glass-card grid grid-cols-2 gap-3 rounded-lg p-5 sm:grid-cols-4">
         <Cell label="Latest Score" value={stats.latestScore} />
         <Cell label="Best Score" value={stats.bestScore} />
         <Cell label="Average Score" value={String(stats.averageScore)} />
@@ -31,14 +31,14 @@ export function PracticeHistory({ attempts }: { attempts: AttemptRow[] }) {
         />
       </div>
 
-      <div className="glass-card rounded-3xl p-5">
+      <div className="glass-card rounded-lg p-5">
         <div className="mb-3 flex items-center gap-2">
           <History className="h-4 w-4 text-primary" />
           <h3 className="text-sm font-bold">Attempt History</h3>
         </div>
         <ul className="space-y-2">
           {[...attempts].reverse().map((a, i) => (
-            <li key={a.id} className="rounded-2xl bg-muted/50 p-3 text-sm">
+            <li key={a.id} className="rounded-lg bg-muted/50 p-3 text-sm">
               <div className="flex items-center justify-between">
                 <p className="font-semibold">Attempt #{attempts.length - i}</p>
                 <p className="text-xs text-muted-foreground">
@@ -60,10 +60,10 @@ export function PracticeHistory({ attempts }: { attempts: AttemptRow[] }) {
 
 function Cell({ label, value, tone }: { label: string; value: string; tone?: "up" | "down" }) {
   return (
-    <div className="rounded-2xl bg-muted/40 p-3 text-center">
+    <div className="rounded-lg bg-muted/40 p-3 text-center">
       <p
         className={
-          tone === "up" ? "text-lg font-bold text-emerald-600 dark:text-emerald-400"
+          tone === "up" ? "text-lg font-bold text-success dark:text-success"
             : tone === "down" ? "text-lg font-bold text-destructive"
             : "text-lg font-bold"
         }

@@ -46,7 +46,7 @@ export default function RevisionDashboard() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <LayoutGrid className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Revision Dashboard</h1>
+        <h1 className="text-2xl font-semibold">Revision Dashboard</h1>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -87,9 +87,9 @@ function QuickCard({ to, icon: Icon, label, value }: { to: string; icon: any; la
     <Link to={to}>
       <Card className="transition-all hover:-translate-y-0.5 hover:shadow-md">
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
           <div>
-            <p className="text-2xl font-bold leading-none">{value}</p>
+            <p className="text-2xl font-semibold leading-none">{value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{label}</p>
           </div>
         </CardContent>
@@ -104,7 +104,7 @@ function ContinueCard({ title, item, icon: Icon }: { title: string; item: any; i
     <Link to={to}>
       <Card className="h-full transition-all hover:shadow-md">
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary"><Icon className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary/15 text-secondary"><Icon className="h-5 w-5" /></div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">{title}</p>
             <p className="truncate font-medium">{item?.title ?? "Nothing yet"}</p>

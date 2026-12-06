@@ -44,7 +44,7 @@ export default function AppTestMistakesTest() {
   const back = () => navigate(`/app-test-mistakes/subject/${subjectId}/chapter/${chapterId}`);
 
   if (loading) {
-    return <div className="space-y-3"><Skeleton className="h-32 rounded-3xl" /><Skeleton className="h-40 rounded-2xl" /></div>;
+    return <div className="space-y-3"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-40 rounded-lg" /></div>;
   }
 
   if (practising && user && practiceQs.length > 0) {
@@ -69,17 +69,17 @@ export default function AppTestMistakesTest() {
   }
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={back}>
         <ArrowLeft className="mr-1 h-4 w-4" /> Tests
       </Button>
 
-      <div className="rounded-3xl bg-gradient-exam p-6 text-white shadow-lg">
+      <div className="rounded-lg bg-info/10 p-6 text-foreground shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3"><ListChecks className="h-6 w-6" /></div>
+          <div className="rounded-lg bg-muted/50 p-3"><ListChecks className="h-6 w-6" /></div>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-2xl font-bold">{names.test}</h1>
-            <p className="text-sm text-white/85">
+            <h1 className="truncate font-display text-2xl font-semibold">{names.test}</h1>
+            <p className="text-sm text-foreground">
               {names.subject} → {names.chapter} · {rows.length} active question{rows.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function AppTestMistakesTest() {
       </div>
 
       <Button
-        className="w-full rounded-2xl"
+        className="w-full rounded-lg"
         disabled={practiceQs.length === 0}
         onClick={() => setPractising(true)}
       >
@@ -95,27 +95,27 @@ export default function AppTestMistakesTest() {
       </Button>
 
       {rows.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           <FolderOpen className="mx-auto h-10 w-10" />
           <p className="mt-3 font-semibold">सारे questions mastered हो चुके हैं 🎉</p>
         </div>
       ) : (
         <div className="space-y-3">
           {rows.map((q, i) => (
-            <div key={q.id} className="glass-card space-y-2 rounded-2xl p-4">
+            <div key={q.id} className="glass-card space-y-2 rounded-lg p-4">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm font-semibold">Question {i + 1}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  {q.is_skipped && <Badge variant="outline" className="text-[10px]">Skipped</Badge>}
-                  <Badge variant="secondary" className="text-[10px]">
+                  {q.is_skipped && <Badge variant="outline" className="text-[11px]">Skipped</Badge>}
+                  <Badge variant="secondary" className="text-[11px]">
                     Correct practice: {q.practice_correct_count}/{APP_TEST_MASTERY_TARGET}
                   </Badge>
                 </div>
               </div>
               {q.question_text && <p className="text-sm leading-relaxed">{q.question_text}</p>}
               <div className="grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-                <p>आपका जवाब: <span className="font-medium text-red-500">{q.selected_option ?? "—"}</span></p>
-                <p>सही जवाब: <span className="font-medium text-emerald-500">{q.correct_option ?? "—"}</span></p>
+                <p>आपका जवाब: <span className="font-medium text-destructive">{q.selected_option ?? "—"}</span></p>
+                <p>सही जवाब: <span className="font-medium text-success">{q.correct_option ?? "—"}</span></p>
               </div>
               {q.explanation && (
                 <p className="rounded-xl bg-muted/40 p-2 text-xs text-muted-foreground">{q.explanation}</p>

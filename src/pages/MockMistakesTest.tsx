@@ -32,13 +32,13 @@ export default function MockMistakesTest() {
 
   const back = () => navigate(`/mock-mistakes/${encodeURIComponent(subjectName)}/${mockId}`);
 
-  if (loading) return <div className="space-y-3"><Skeleton className="h-32 rounded-3xl" /><Skeleton className="h-48 rounded-2xl" /></div>;
+  if (loading) return <div className="space-y-3"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-48 rounded-lg" /></div>;
 
   return (
     <div className="space-y-4">
       <Button variant="ghost" size="sm" onClick={back}><ArrowLeft className="mr-1 h-4 w-4" /> {mockName}</Button>
       {!user || questions.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">No questions imported yet.</div>
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">No questions imported yet.</div>
       ) : (
         <PracticeRunner
           userId={user.id}

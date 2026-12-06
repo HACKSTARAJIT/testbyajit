@@ -43,7 +43,7 @@ export default function MockMistakesTopicTest() {
   const back = () => navigate(`/mock-mistakes/${encodeURIComponent(subjectName)}`);
 
   if (loading) {
-    return <div className="space-y-3"><Skeleton className="h-32 rounded-3xl" /><Skeleton className="h-48 rounded-2xl" /></div>;
+    return <div className="space-y-3"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-48 rounded-lg" /></div>;
   }
 
   return (
@@ -53,7 +53,7 @@ export default function MockMistakesTopicTest() {
       </Button>
 
       {!user || questions.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           इस topic में अभी कोई classified question नहीं है।
         </div>
       ) : running ? (
@@ -71,12 +71,12 @@ export default function MockMistakesTopicTest() {
         />
       ) : (
         <>
-          <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
-            <p className="text-xs text-white/75">{subjectName} · {chapter}</p>
-            <h1 className="font-display text-2xl font-bold">{topic}</h1>
-            <p className="text-sm text-white/85">{questions.length} questions · Topic Practice Test</p>
+          <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
+            <p className="text-xs text-foreground">{subjectName} · {chapter}</p>
+            <h1 className="font-display text-2xl font-semibold">{topic}</h1>
+            <p className="text-sm text-foreground">{questions.length} questions · Topic Practice Test</p>
           </div>
-          <Button className="w-full rounded-2xl" onClick={() => setRunning(true)}>
+          <Button className="w-full rounded-lg" onClick={() => setRunning(true)}>
             <Play className="mr-1 h-4 w-4" /> {attempts.length ? "Retake Practice" : "Start Practice"}
           </Button>
           <PracticeHistory attempts={attempts} />

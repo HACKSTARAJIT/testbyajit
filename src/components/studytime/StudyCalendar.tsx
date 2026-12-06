@@ -33,13 +33,13 @@ export default function StudyCalendar({ entries }: { entries: StudyEntry[] }) {
     if (!secs) return "bg-muted/40 text-muted-foreground";
     const r = secs / max;
     if (r > 0.75) return "bg-primary text-primary-foreground";
-    if (r > 0.5) return "bg-primary/70 text-primary-foreground";
-    if (r > 0.25) return "bg-primary/45 text-foreground";
-    return "bg-primary/20 text-foreground";
+    if (r > 0.5) return "bg-primary/25 text-foreground";
+    if (r > 0.25) return "bg-primary/15 text-foreground";
+    return "bg-primary/5 text-foreground";
   };
 
   return (
-    <Card className="border-border/60 bg-card/60 backdrop-blur">
+    <Card className="border-border bg-card">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <CardTitle className="text-base">
           {cursor.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
@@ -62,19 +62,20 @@ export default function StudyCalendar({ entries }: { entries: StudyEntry[] }) {
             iso === null ? (
               <div key={`e${i}`} />
             ) : (
-              <button
+              <Button variant="ghost"
                 key={iso}
+                aria-label={`${prettyDate(iso)}, ${formatDuration(byDate.get(iso) ?? 0)} studied`}
                 onClick={() => setSelected(iso)}
                 className={cn(
-                  "flex aspect-square flex-col items-center justify-center rounded-lg text-[11px] font-medium transition-transform active:scale-95",
+                  "flex h-auto min-h-11 aspect-square flex-col items-center justify-center gap-0 rounded-md p-0 text-[11px] font-medium transition-colors hover:ring-1 hover:ring-primary",
                   intensity(byDate.get(iso) ?? 0),
                 )}
               >
                 <span>{Number(iso.slice(-2))}</span>
                 {(byDate.get(iso) ?? 0) > 0 && (
-                  <span className="text-[9px] opacity-90">{formatShort(byDate.get(iso)!)}</span>
+                  <span className="text-[9px] opacity-90">{formatShort(byDate.get(iso) ?? 0)}</span>
                 )}
-              </button>
+              </Button>
             ),
           )}
         </div>

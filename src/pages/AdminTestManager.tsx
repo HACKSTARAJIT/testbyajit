@@ -195,23 +195,23 @@ function TestList() {
   }
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="mr-1 h-4 w-4" /> Admin</Button></Link>
       </div>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3"><ClipboardList className="h-6 w-6" /></div>
+          <div className="rounded-lg bg-muted/50 p-3"><ClipboardList className="h-6 w-6" /></div>
           <div>
-            <h1 className="text-2xl font-bold font-display">🧪 Test Management</h1>
-            <p className="text-sm text-white/85">Edit, maintain and improve every published online test.</p>
+            <h1 className="text-2xl font-semibold font-display">🧪 Test Management</h1>
+            <p className="text-sm text-foreground">Edit, maintain and improve every published online test.</p>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="glass-card rounded-2xl p-3">
+      <div className="glass-card rounded-lg p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -237,22 +237,22 @@ function TestList() {
       </div>
 
       {loading ? (
-        <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
+        <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20 rounded-lg" />)}</div>
       ) : filtered.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">No tests match your filters.</div>
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">No tests match your filters.</div>
       ) : (
         <div className="space-y-2">
           {filtered.map((t) => (
-            <div key={t.id} className="glass-card rounded-2xl p-4">
+            <div key={t.id} className="glass-card rounded-lg p-4">
               <div className="flex flex-wrap items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{t.title}</p>
-                    <Badge variant={t.is_published ? "default" : "secondary"} className="text-[10px]">
+                    <Badge variant={t.is_published ? "default" : "secondary"} className="text-[11px]">
                       {t.is_published ? "Published" : "Draft"}
                     </Badge>
-                    {t.subjects?.name && <Badge variant="outline" className="text-[10px]">{t.subjects.name}</Badge>}
-                    {t.chapters?.name && <Badge variant="outline" className="text-[10px]">{t.chapters.name}</Badge>}
+                    {t.subjects?.name && <Badge variant="outline" className="text-[11px]">{t.subjects.name}</Badge>}
+                    {t.chapters?.name && <Badge variant="outline" className="text-[11px]">{t.chapters.name}</Badge>}
                   </div>
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span>❓ {t.question_count} Qs</span>
@@ -452,13 +452,13 @@ function TestEditor({ testId }: { testId: string }) {
     } catch (e: any) { toast.error(e.message); } finally { setAiRunning(false); }
   }
 
-  if (loading) return <div className="space-y-3"><Skeleton className="h-24 rounded-3xl" /><Skeleton className="h-40 rounded-2xl" /></div>;
-  if (!test) return <div className="glass-card rounded-2xl p-6">Test not found.</div>;
+  if (loading) return <div className="space-y-3"><Skeleton className="h-24 rounded-lg" /><Skeleton className="h-40 rounded-lg" /></div>;
+  if (!test) return <div className="glass-card rounded-lg p-6">Test not found.</div>;
 
   const subjChapters = chapters.filter((c) => c.subject_id === test.subject_id);
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Link to="/admin/tests"><Button variant="ghost" size="sm"><ArrowLeft className="mr-1 h-4 w-4" /> All Tests</Button></Link>
 
       {/* Test header + metadata edit */}
@@ -467,7 +467,7 @@ function TestEditor({ testId }: { testId: string }) {
       />
 
       {/* Toolbar */}
-      <div className="glass-card rounded-2xl p-3">
+      <div className="glass-card rounded-lg p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -543,8 +543,8 @@ function TestEditor({ testId }: { testId: string }) {
       {previewQ && <QuestionPreviewDialog q={previewQ} onClose={() => setPreviewQ(null)} />}
       {showHistory && <HistoryDialog testId={testId} onClose={() => setShowHistory(false)} />}
 
-      <div className="glass-card rounded-2xl p-3 text-xs text-muted-foreground">
-        <p className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+      <div className="glass-card rounded-lg p-3 text-xs text-muted-foreground">
+        <p className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success" />
           Live update: edits apply to all <strong className="mx-1">new</strong> attempts. Past attempt reports remain unchanged.
         </p>
       </div>
@@ -596,7 +596,7 @@ function TestHeaderCard({
         <div className="min-w-0">
           <CardTitle className="text-lg">{test.title}</CardTitle>
           <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <Badge variant={test.is_published ? "default" : "secondary"} className="text-[10px]">
+            <Badge variant={test.is_published ? "default" : "secondary"} className="text-[11px]">
               {test.is_published ? "Published" : "Draft"}
             </Badge>
             {test.subjects?.name && <span>📚 {test.subjects.name}</span>}
@@ -669,15 +669,15 @@ function QuestionRow({
   const issues = validateQuestion(form);
 
   return (
-    <div className={`glass-card rounded-2xl p-3 ${selected ? "ring-2 ring-primary" : ""}`}>
+    <div className={`glass-card rounded-lg p-3 ${selected ? "ring-2 ring-primary" : ""}`}>
       <div className="flex items-start gap-2">
         <Checkbox checked={selected} onCheckedChange={onToggleSelect} className="mt-1" />
-        <Badge variant="outline" className="mt-0.5 shrink-0 text-[10px]">Q{index + 1}</Badge>
+        <Badge variant="outline" className="mt-0.5 shrink-0 text-[11px]">Q{index + 1}</Badge>
         <div className="min-w-0 flex-1">
           {!editing ? (
             <>
               <p className="line-clamp-2 text-sm font-medium">{q.question_text}</p>
-              <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
+              <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
                 <Badge variant="secondary">✓ {q.correct_option?.toUpperCase()}</Badge>
                 {q.difficulty && <Badge variant="outline">{q.difficulty}</Badge>}
                 {q.topic && <Badge variant="outline">{q.topic}</Badge>}
@@ -686,7 +686,7 @@ function QuestionRow({
                   <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />{issues.blocking.length} error{issues.blocking.length > 1 ? "s" : ""}</Badge>
                 )}
                 {issues.warnings.length > 0 && (
-                  <Badge className="gap-1 bg-amber-500 text-white"><AlertTriangle className="h-3 w-3" />{issues.warnings.length} warn</Badge>
+                  <Badge className="gap-1 bg-warning text-foreground"><AlertTriangle className="h-3 w-3" />{issues.warnings.length} warn</Badge>
                 )}
               </div>
             </>
@@ -783,8 +783,8 @@ function QuestionEditForm({
         </div>
       </div>
       {(issues.blocking.length > 0 || issues.warnings.length > 0) && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-2 text-xs">
-          <div className="mb-1 flex items-center gap-1 font-semibold text-amber-600"><Sparkles className="h-3 w-3" /> AI Validation</div>
+        <div className="rounded-lg border border-warning/40 bg-warning/5 p-2 text-xs">
+          <div className="mb-1 flex items-center gap-1 font-semibold text-warning"><Sparkles className="h-3 w-3" /> AI Validation</div>
           <ul className="space-y-0.5">
             {issues.blocking.map((m, i) => <li key={`b${i}`} className="text-destructive">🚫 {m}</li>)}
             {issues.warnings.map((m, i) => <li key={`w${i}`}>⚠ {m}</li>)}
@@ -816,7 +816,7 @@ function QuestionPreviewDialog({ q, onClose }: { q: Question; onClose: () => voi
               return (
                 <button key={k} onClick={() => setPicked(k)}
                   className={`flex w-full items-start gap-2 rounded-xl border-2 p-3 text-left text-sm transition-colors ${
-                    picked ? (isCorrect ? "border-emerald-500 bg-emerald-500/10" : isPicked ? "border-destructive bg-destructive/10" : "border-border")
+                    picked ? (isCorrect ? "border-success bg-success/10" : isPicked ? "border-destructive bg-destructive/10" : "border-border")
                            : "border-border hover:border-primary"}`}>
                   <Badge variant="outline" className="text-xs">{k.toUpperCase()}</Badge>
                   <span className="flex-1">{val}</span>
@@ -881,7 +881,7 @@ function HistoryDialog({ testId, onClose }: { testId: string; onClose: () => voi
                 </p>
                 {r.changed_fields?.length > 0 && <p className="mt-1"><strong>Fields:</strong> {r.changed_fields.join(", ")}</p>}
                 {r.diff && Object.keys(r.diff).length > 0 && (
-                  <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[10px]">{JSON.stringify(r.diff, null, 2)}</pre>
+                  <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">{JSON.stringify(r.diff, null, 2)}</pre>
                 )}
               </div>
             ))}

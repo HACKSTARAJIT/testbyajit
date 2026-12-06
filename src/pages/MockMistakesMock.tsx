@@ -79,25 +79,25 @@ export default function MockMistakesMock() {
     load();
   };
 
-  if (loading) return <div className="space-y-3"><Skeleton className="h-32 rounded-3xl" /><Skeleton className="h-24 rounded-2xl" /></div>;
+  if (loading) return <div className="space-y-3"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-24 rounded-lg" /></div>;
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate(`/mock-mistakes/${encodeURIComponent(subjectName)}`)}>
         <ArrowLeft className="mr-1 h-4 w-4" /> {subjectName}
       </Button>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
-        <h1 className="font-display text-2xl font-bold">{mockName}</h1>
-        <p className="mt-1 text-sm text-white/85">Total Questions Imported: {total}</p>
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
+        <h1 className="font-display text-2xl font-semibold">{mockName}</h1>
+        <p className="mt-1 text-sm text-foreground">Total Questions Imported: {total}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="secondary" className="rounded-2xl" onClick={() => setShowPaste((v) => !v)}>
+        <Button variant="secondary" className="rounded-lg" onClick={() => setShowPaste((v) => !v)}>
           <ClipboardPaste className="mr-1 h-4 w-4" /> Paste Questions
         </Button>
         <Button
-          className="rounded-2xl"
+          className="rounded-lg"
           disabled={total === 0}
           onClick={() => navigate(`/mock-mistakes/${encodeURIComponent(subjectName)}/${mockId}/test`)}
         >
@@ -106,7 +106,7 @@ export default function MockMistakesMock() {
       </div>
 
       {showPaste && (
-        <div className="glass-card space-y-3 rounded-3xl p-5">
+        <div className="glass-card space-y-3 rounded-lg p-5">
           <div>
             <p className="text-sm font-semibold">Import Format</p>
             <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 text-xs text-muted-foreground">
@@ -117,9 +117,9 @@ export default function MockMistakesMock() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste all your questions here (10, 20, 50 or 100 together)..."
-            className="min-h-[240px] rounded-2xl font-mono text-xs"
+            className="min-h-[240px] rounded-lg font-mono text-xs"
           />
-          <Button className="w-full rounded-2xl" onClick={importQuestions} disabled={importing || !text.trim()}>
+          <Button className="w-full rounded-lg" onClick={importQuestions} disabled={importing || !text.trim()}>
             {importing ? "Importing..." : "Import Questions"}
           </Button>
         </div>
@@ -129,7 +129,7 @@ export default function MockMistakesMock() {
 
 
       {total > 0 && (
-        <Button variant="ghost" className="w-full rounded-2xl text-destructive" onClick={clearQuestions}>
+        <Button variant="ghost" className="w-full rounded-lg text-destructive" onClick={clearQuestions}>
           <Trash2 className="mr-1 h-4 w-4" /> Delete all imported questions
         </Button>
       )}

@@ -28,13 +28,13 @@ type Report = {
 type Goals = { target_accuracy: number | null; target_score: number | null; target_readiness: number | null };
 
 const LEVEL_COLOR: Record<string, string> = {
-  strong: "bg-emerald-500", average: "bg-yellow-500", weak: "bg-orange-500", critical: "bg-red-500",
+  strong: "bg-success", average: "bg-warning", weak: "bg-warning", critical: "bg-destructive",
 };
 const LEVEL_TINT: Record<string, string> = {
-  strong: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
-  average: "bg-yellow-500/15 text-yellow-500 border-yellow-500/30",
-  weak: "bg-orange-500/15 text-orange-500 border-orange-500/30",
-  critical: "bg-red-500/15 text-red-500 border-red-500/30",
+  strong: "bg-success/15 text-success border-success/30",
+  average: "bg-warning/15 text-warning border-warning/30",
+  weak: "bg-warning/15 text-warning border-warning/30",
+  critical: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
 export default function PerformanceIntelligence() {
@@ -121,7 +121,7 @@ export default function PerformanceIntelligence() {
   if (!reports.length) {
     return (
       <Card className="border-dashed"><CardContent className="flex flex-col items-center gap-3 py-16 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/5 text-primary-foreground">
           <Brain className="h-8 w-8" />
         </div>
         <p className="text-lg font-semibold">No completed mocks yet</p>
@@ -136,11 +136,11 @@ export default function PerformanceIntelligence() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button asChild size="icon" variant="ghost" aria-label="Back"><Link to="/smart-revision" aria-label="Back to Smart Revision"><ArrowLeft className="h-4 w-4" /></Link></Button>
-          <div className="rounded-xl bg-gradient-to-br from-primary to-secondary p-2 text-primary-foreground shadow-lg shadow-primary/20">
+          <div className="rounded-xl bg-primary/5 p-2 text-primary-foreground shadow-lg shadow-primary/20">
             <TrendingUp className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Performance Intelligence</h1>
+            <h1 className="text-2xl font-semibold">Performance Intelligence</h1>
             <p className="text-xs text-muted-foreground">Long-term insights across {reports.length} analyzed mock{reports.length>1?"s":""}</p>
           </div>
         </div>
@@ -152,20 +152,20 @@ export default function PerformanceIntelligence() {
 
       {/* Overview stats */}
       <section className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Stat label="Overall Accuracy" value={`${metrics.avgAccuracy}%`} tint="from-emerald-500/20 to-emerald-500/5" />
-        <Stat label="Average Score" value={metrics.avgScore || "—"} tint="from-amber-500/20 to-amber-500/5" />
-        <Stat label="Average Readiness" value={`${metrics.avgReadiness}%`} tint="from-sky-500/20 to-sky-500/5" />
+        <Stat label="Overall Accuracy" value={`${metrics.avgAccuracy}%`} tint="from-success/20 to-success/5" />
+        <Stat label="Average Score" value={metrics.avgScore || "—"} tint="from-warning/20 to-warning/5" />
+        <Stat label="Average Readiness" value={`${metrics.avgReadiness}%`} tint="from-info/20 to-info/5" />
         <Stat label="Total Mocks" value={reports.length} tint="from-primary/20 to-primary/5" />
-        <Stat label="Total Questions" value={metrics.totalQuestions} tint="from-violet-500/20 to-violet-500/5" />
-        <Stat label="Total Correct" value={metrics.totalCorrect} tint="from-emerald-500/20 to-emerald-500/5" />
-        <Stat label="Total Wrong" value={metrics.totalWrong} tint="from-red-500/20 to-red-500/5" />
-        <Stat label="Total Skipped" value={metrics.totalSkipped} tint="from-orange-500/20 to-orange-500/5" />
-        <Stat label="Improvement" value={`${metrics.improvementPct > 0 ? "+" : ""}${metrics.improvementPct}%`} tint="from-fuchsia-500/20 to-fuchsia-500/5"
+        <Stat label="Total Questions" value={metrics.totalQuestions} tint="from-accent/20 to-accent/5" />
+        <Stat label="Total Correct" value={metrics.totalCorrect} tint="from-success/20 to-success/5" />
+        <Stat label="Total Wrong" value={metrics.totalWrong} tint="from-destructive/20 to-destructive/5" />
+        <Stat label="Total Skipped" value={metrics.totalSkipped} tint="from-warning/20 to-warning/5" />
+        <Stat label="Improvement" value={`${metrics.improvementPct > 0 ? "+" : ""}${metrics.improvementPct}%`} tint="from-accent/20 to-accent/5"
           icon={metrics.improvementPct >= 0 ? <TrendingUp className="h-4 w-4"/> : <TrendingDown className="h-4 w-4"/>} />
-        <Stat label="Strongest Subject" value={metrics.strongestSubject ?? "—"} small tint="from-emerald-500/20 to-emerald-500/5" />
-        <Stat label="Weakest Subject" value={metrics.weakestSubject ?? "—"} small tint="from-red-500/20 to-red-500/5" />
-        <Stat label="Best Mock" value={metrics.best?.title ?? "—"} sub={metrics.best ? `${metrics.best.overall_score ?? "-"} pts` : ""} small tint="from-yellow-500/20 to-yellow-500/5" />
-        <Stat label="Worst Mock" value={metrics.worst?.title ?? "—"} sub={metrics.worst ? `${metrics.worst.overall_score ?? "-"} pts` : ""} small tint="from-red-500/20 to-red-500/5" />
+        <Stat label="Strongest Subject" value={metrics.strongestSubject ?? "—"} small tint="from-success/20 to-success/5" />
+        <Stat label="Weakest Subject" value={metrics.weakestSubject ?? "—"} small tint="from-destructive/20 to-destructive/5" />
+        <Stat label="Best Mock" value={metrics.best?.title ?? "—"} sub={metrics.best ? `${metrics.best.overall_score ?? "-"} pts` : ""} small tint="from-warning/20 to-warning/5" />
+        <Stat label="Worst Mock" value={metrics.worst?.title ?? "—"} sub={metrics.worst ? `${metrics.worst.overall_score ?? "-"} pts` : ""} small tint="from-destructive/20 to-destructive/5" />
       </section>
 
       <Tabs defaultValue="timeline" className="space-y-4">
@@ -200,7 +200,7 @@ export default function PerformanceIntelligence() {
                 <p className="font-semibold">{s.subject}</p>
                 <div className="flex gap-1">
                   <Badge variant="outline">Accuracy {s.latestAccuracy}%</Badge>
-                  <Badge variant="outline" className={s.improvement >= 0 ? "text-emerald-500 border-emerald-500/30" : "text-red-500 border-red-500/30"}>
+                  <Badge variant="outline" className={s.improvement >= 0 ? "text-success border-success/30" : "text-destructive border-destructive/30"}>
                     {s.improvement >= 0 ? "+" : ""}{s.improvement}% growth
                   </Badge>
                   <Badge variant="outline" className={LEVEL_TINT[s.confidence]}>Confidence: {s.confidence}</Badge>
@@ -262,7 +262,7 @@ export default function PerformanceIntelligence() {
           {metrics.insights.length === 0 && <Empty label="Analyze more mocks to unlock pattern insights." />}
           {metrics.insights.map((i, idx) => (
             <Card key={idx}><CardContent className="flex items-start gap-2 p-3">
-              <div className={`mt-0.5 rounded-md p-1.5 ${i.tone === "up" ? "bg-emerald-500/15 text-emerald-500" : i.tone === "down" ? "bg-red-500/15 text-red-500" : "bg-primary/15 text-primary"}`}>
+              <div className={`mt-0.5 rounded-md p-1.5 ${i.tone === "up" ? "bg-success/15 text-success" : i.tone === "down" ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`}>
                 {i.tone === "up" ? <TrendingUp className="h-4 w-4"/> : i.tone === "down" ? <TrendingDown className="h-4 w-4"/> : <Sparkles className="h-4 w-4"/>}
               </div>
               <p className="text-sm">{i.text}</p>
@@ -301,14 +301,14 @@ export default function PerformanceIntelligence() {
             return (
               <Card key={a.code} className={unlocked ? "border-primary/40" : "opacity-60"}>
                 <CardContent className="flex items-center gap-3 p-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${unlocked ? "bg-gradient-to-br from-primary to-secondary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${unlocked ? "bg-primary/5 text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                     {unlocked ? <Trophy className="h-5 w-5"/> : <a.icon className="h-5 w-5"/>}
                   </div>
                   <div>
                     <p className="text-sm font-semibold">{a.title}</p>
                     <p className="text-xs text-muted-foreground">{a.desc}</p>
                   </div>
-                  {unlocked && <CheckCircle2 className="ml-auto h-4 w-4 text-emerald-500" />}
+                  {unlocked && <CheckCircle2 className="ml-auto h-4 w-4 text-success" />}
                 </CardContent>
               </Card>
             );
@@ -489,11 +489,11 @@ function variance(arr: number[]) {
 
 function Stat({ label, value, sub, tint, icon, small }: { label: string; value: any; sub?: string; tint: string; icon?: React.ReactNode; small?: boolean }) {
   return (
-    <div className={`rounded-xl border bg-gradient-to-br ${tint} p-3 backdrop-blur`}>
+    <div className={`rounded-lg border border-border bg-card p-4`}>
       <div className="mb-1 flex items-center gap-1 text-primary [&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</div>
       <p className={`font-bold ${small ? "truncate text-sm" : "text-xl"}`}>{value}</p>
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      {sub && <p className="text-[10px] text-muted-foreground truncate">{sub}</p>}
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      {sub && <p className="text-[11px] text-muted-foreground truncate">{sub}</p>}
     </div>
   );
 }
@@ -502,7 +502,7 @@ function Mini({ label, value }: { label: string; value: any }) {
   return (
     <div className="rounded-md bg-muted/50 p-2 text-center">
       <p className="text-sm font-semibold">{value}</p>
-      <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -535,9 +535,9 @@ function ChapterList({ title, items, tone }: { title: string; items: any[]; tone
           <div key={c.chapter} className="flex items-center justify-between rounded-md border px-2 py-1.5 text-sm">
             <span className="truncate">{c.chapter}</span>
             <div className="flex gap-1">
-              <Badge variant="outline" className="text-[10px]">Acc {c.latest}%</Badge>
-              {c.delta !== 0 && <Badge variant="outline" className={`text-[10px] ${c.delta > 0 ? "text-emerald-500 border-emerald-500/30" : "text-red-500 border-red-500/30"}`}>{c.delta > 0 ? "+" : ""}{c.delta}%</Badge>}
-              <Badge variant="outline" className={`text-[10px] ${LEVEL_TINT[tone]}`}>{tone}</Badge>
+              <Badge variant="outline" className="text-[11px]">Acc {c.latest}%</Badge>
+              {c.delta !== 0 && <Badge variant="outline" className={`text-[11px] ${c.delta > 0 ? "text-success border-success/30" : "text-destructive border-destructive/30"}`}>{c.delta > 0 ? "+" : ""}{c.delta}%</Badge>}
+              <Badge variant="outline" className={`text-[11px] ${LEVEL_TINT[tone]}`}>{tone}</Badge>
             </div>
           </div>
         ))}
@@ -552,7 +552,7 @@ function TopicBox({ title, items, tone }: { title: string; items: string[]; tone
       <CardContent className="pt-0">
         {items.length === 0 ? <p className="text-xs text-muted-foreground">No data yet</p> : (
           <div className="flex flex-wrap gap-1">
-            {items.map((t, i) => <Badge key={i} variant="outline" className={tone==="green"?"bg-emerald-500/15 text-emerald-500 border-emerald-500/30":tone==="red"?"bg-red-500/15 text-red-500 border-red-500/30":""}>{t}</Badge>)}
+            {items.map((t, i) => <Badge key={i} variant="outline" className={tone==="green"?"bg-success/15 text-success border-success/30":tone==="red"?"bg-destructive/15 text-destructive border-destructive/30":""}>{t}</Badge>)}
           </div>
         )}
       </CardContent>
@@ -603,19 +603,19 @@ function CompareView({ a, b, bestVsWorst }: { a: Report; b: Report; bestVsWorst?
         return (
           <div key={label as string} className="grid grid-cols-3 items-center gap-1 text-sm">
             <span className="text-muted-foreground">{label}</span>
-            <span className={`text-center font-semibold ${better?"text-emerald-500":worse?"text-red-500":""}`}>{va as any}</span>
-            <span className={`text-center font-semibold ${!better?"text-emerald-500":worse?"":"text-red-500"}`}>{vb as any}</span>
+            <span className={`text-center font-semibold ${better?"text-success":worse?"text-destructive":""}`}>{va as any}</span>
+            <span className={`text-center font-semibold ${!better?"text-success":worse?"":"text-destructive"}`}>{vb as any}</span>
           </div>
         );
       })}
       <div className="grid gap-2 md:grid-cols-2">
         <div>
-          <p className="text-xs font-semibold text-emerald-500">✅ Gained in A</p>
-          <div className="mt-1 flex flex-wrap gap-1">{improved.length ? improved.map(x => <Badge key={x} variant="outline" className="bg-emerald-500/15 text-emerald-500 border-emerald-500/30">{x}</Badge>) : <span className="text-xs text-muted-foreground">—</span>}</div>
+          <p className="text-xs font-semibold text-success">✅ Gained in A</p>
+          <div className="mt-1 flex flex-wrap gap-1">{improved.length ? improved.map(x => <Badge key={x} variant="outline" className="bg-success/15 text-success border-success/30">{x}</Badge>) : <span className="text-xs text-muted-foreground">—</span>}</div>
         </div>
         <div>
-          <p className="text-xs font-semibold text-red-500">❌ Lost in A</p>
-          <div className="mt-1 flex flex-wrap gap-1">{declined.length ? declined.map(x => <Badge key={x} variant="outline" className="bg-red-500/15 text-red-500 border-red-500/30">{x}</Badge>) : <span className="text-xs text-muted-foreground">—</span>}</div>
+          <p className="text-xs font-semibold text-destructive">❌ Lost in A</p>
+          <div className="mt-1 flex flex-wrap gap-1">{declined.length ? declined.map(x => <Badge key={x} variant="outline" className="bg-destructive/15 text-destructive border-destructive/30">{x}</Badge>) : <span className="text-xs text-muted-foreground">—</span>}</div>
         </div>
       </div>
       <div className="rounded-md bg-muted/40 p-2 text-sm">
@@ -647,9 +647,9 @@ function GoalInput({ label, value, current, onSave }: { label: string; value: nu
       {target > 0 && (
         <div className="space-y-0.5">
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-primary/5" style={{ width: `${pct}%` }} />
           </div>
-          <p className="text-[10px] text-muted-foreground">Now {current} / Target {target} — {pct}%</p>
+          <p className="text-[11px] text-muted-foreground">Now {current} / Target {target} — {pct}%</p>
         </div>
       )}
     </div>

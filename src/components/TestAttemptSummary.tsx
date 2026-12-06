@@ -72,19 +72,19 @@ export function TestAttemptSummary({
   return (
     <div className="mt-3 space-y-2 rounded-lg border border-primary/20 bg-primary/5 p-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge className="gap-1 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/30" variant="outline">
+        <Badge className="gap-1 bg-success/15 text-success hover:bg-success/20 border-success/30" variant="outline">
           <CheckCircle2 className="h-3 w-3" /> Completed
         </Badge>
         <Badge variant="outline" className="gap-1">
           <History className="h-3 w-3" /> {completed.length}× Attempted
         </Badge>
         {lastAcc >= 90 && (
-          <Badge className="gap-1 bg-amber-500/15 text-amber-600 border-amber-500/30" variant="outline">
+          <Badge className="gap-1 bg-warning/15 text-warning border-warning/30" variant="outline">
             <Crown className="h-3 w-3" /> Mastered
           </Badge>
         )}
         {lastAcc < 70 && (
-          <Badge className="gap-1 bg-orange-500/15 text-orange-600 border-orange-500/30" variant="outline">
+          <Badge className="gap-1 bg-warning/15 text-warning border-warning/30" variant="outline">
             <RotateCcw className="h-3 w-3" /> Retake
           </Badge>
         )}
@@ -94,11 +94,11 @@ export function TestAttemptSummary({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <button className="rounded-md bg-background/60 p-1.5 text-left transition hover:bg-background">
-              <p className="text-[10px] text-muted-foreground">Last Score</p>
+              <p className="text-[11px] text-muted-foreground">Last Score</p>
               <p className="text-sm font-bold text-primary">
                 {lastMarks}{denom ? `/${denom}` : ""}
               </p>
-              <p className="text-[10px] text-muted-foreground">{lastAcc}% · {relDate(attemptDate(latest))}</p>
+              <p className="text-[11px] text-muted-foreground">{lastAcc}% · {relDate(attemptDate(latest))}</p>
             </button>
           </DialogTrigger>
           <DialogContent className="max-w-sm">
@@ -117,7 +117,7 @@ export function TestAttemptSummary({
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium">
-                        Attempt {i + 1} {isLatest && <span className="text-[10px] text-primary">· Latest</span>}
+                        Attempt {i + 1} {isLatest && <span className="text-[11px] text-primary">· Latest</span>}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {new Date(attemptDate(a)).toLocaleDateString()}
@@ -125,17 +125,17 @@ export function TestAttemptSummary({
                     </div>
                     <div className="mt-1 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
                       <div>
-                        <p className="text-[10px]">Score</p>
+                        <p className="text-[11px]">Score</p>
                         <p className="font-semibold text-foreground">
                           {Number(a.marks_obtained)}{denom ? `/${denom}` : ""}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px]">Accuracy</p>
+                        <p className="text-[11px]">Accuracy</p>
                         <p className="font-semibold text-foreground">{accuracyOf(a, totalMarks)}%</p>
                       </div>
                       <div>
-                        <p className="text-[10px]">Time</p>
+                        <p className="text-[11px]">Time</p>
                         <p className="font-semibold text-foreground">{fmtTime(a.time_taken_seconds)}</p>
                       </div>
                     </div>
@@ -147,24 +147,24 @@ export function TestAttemptSummary({
         </Dialog>
 
         <div className="rounded-md bg-background/60 p-1.5">
-          <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
-            <Trophy className="h-3 w-3 text-amber-500" /> Best
+          <p className="text-[11px] text-muted-foreground flex items-center justify-center gap-1">
+            <Trophy className="h-3 w-3 text-warning" /> Best
           </p>
-          <p className="text-sm font-bold text-amber-600">
+          <p className="text-sm font-bold text-warning">
             {bestMarks}{denom ? `/${denom}` : ""}
           </p>
-          <p className="text-[10px] text-muted-foreground">{bestAcc}%</p>
+          <p className="text-[11px] text-muted-foreground">{bestAcc}%</p>
         </div>
 
         <div className="rounded-md bg-background/60 p-1.5">
-          <p className="text-[10px] text-muted-foreground">Trend</p>
+          <p className="text-[11px] text-muted-foreground">Trend</p>
           {prev ? (
             diff > 0 ? (
-              <p className="flex items-center justify-center gap-0.5 text-sm font-bold text-emerald-600">
+              <p className="flex items-center justify-center gap-0.5 text-sm font-bold text-success">
                 <TrendingUp className="h-3 w-3" /> +{diff}
               </p>
             ) : diff < 0 ? (
-              <p className="flex items-center justify-center gap-0.5 text-sm font-bold text-red-500">
+              <p className="flex items-center justify-center gap-0.5 text-sm font-bold text-destructive">
                 <TrendingDown className="h-3 w-3" /> {diff}
               </p>
             ) : (
@@ -175,7 +175,7 @@ export function TestAttemptSummary({
           ) : (
             <p className="text-sm font-bold text-muted-foreground">—</p>
           )}
-          <p className="text-[10px] text-muted-foreground">{prev ? "vs prev" : "first"}</p>
+          <p className="text-[11px] text-muted-foreground">{prev ? "vs prev" : "first"}</p>
         </div>
       </div>
     </div>

@@ -77,11 +77,11 @@ export default function MockAutoTest() {
     (report?.title || report?.exam_name || "Mock") +
     (filter === "wrong" ? " · Wrong Only" : filter === "skipped" ? " · Skipped Only" : " · Wrong + Skipped");
 
-  if (loading) return <div className="space-y-3"><Skeleton className="h-40 rounded-3xl" /><Skeleton className="h-32 rounded-2xl" /></div>;
+  if (loading) return <div className="space-y-3"><Skeleton className="h-40 rounded-lg" /><Skeleton className="h-32 rounded-lg" /></div>;
 
   if (!user) {
     return (
-      <div className="rounded-3xl border bg-card p-10 text-center text-muted-foreground">
+      <div className="rounded-lg border bg-card p-10 text-center text-muted-foreground">
         <p>Sign in to start the auto test.</p>
         <Button className="mt-4" onClick={() => navigate("/auth")}>Sign In</Button>
       </div>
@@ -92,7 +92,7 @@ export default function MockAutoTest() {
     return (
       <div className="mx-auto max-w-lg space-y-4 animate-fade-in">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="mr-1 h-4 w-4" /> Back</Button>
-        <div className="rounded-3xl border bg-card p-10 text-center text-muted-foreground">
+        <div className="rounded-lg border bg-card p-10 text-center text-muted-foreground">
           <BookMarked className="mx-auto h-10 w-10 opacity-60" />
           <p className="mt-3 font-semibold">Auto test not ready yet</p>
           <p className="mt-1 text-sm">
@@ -144,17 +144,17 @@ export default function MockAutoTest() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 animate-fade-in pb-16">
+    <div className="mx-auto max-w-lg space-y-6 pb-16">
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="mr-1 h-4 w-4" /> Back</Button>
 
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-700 p-6 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-lg bg-primary/5 p-6 text-foreground shadow-lg">
         <Sparkles className="absolute -right-4 -top-4 h-28 w-28 opacity-15" />
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-sm"><Brain className="h-7 w-7" /></div>
+          <div className="rounded-lg bg-muted/50 p-3 backdrop-blur-sm"><Brain className="h-7 w-7" /></div>
           <div className="min-w-0">
             <h1 className="text-xl font-bold font-display truncate">🔁 {title}</h1>
-            <p className="text-sm text-white/85">Auto-generated from your uploaded mock — wrong + skipped questions only.</p>
+            <p className="text-sm text-foreground">Auto-generated from your uploaded mock — wrong + skipped questions only.</p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -168,17 +168,17 @@ export default function MockAutoTest() {
         <div className="space-y-3">
           <p className="text-sm font-semibold">🟢 MCQ Auto Test ({mcq.length})</p>
           <ShuffleModeSetting value={shuffle} onChange={setShuffle} />
-          <button onClick={() => { setView("mcq"); setMode("practice"); }} className="btn-ripple flex w-full items-center gap-4 rounded-2xl bg-gradient-practice p-5 text-left text-white shadow-md">
+          <button onClick={() => { setView("mcq"); setMode("practice"); }} className="btn-ripple flex w-full items-center gap-4 rounded-lg bg-success/10 p-5 text-left text-foreground shadow-md">
             <Zap className="h-8 w-8 shrink-0" />
-            <div><p className="text-lg font-bold">🟢 Practice Mode</p><p className="text-sm text-white/90">Instant feedback + explanations.</p></div>
+            <div><p className="text-lg font-bold">🟢 Practice Mode</p><p className="text-sm text-foreground">Instant feedback + explanations.</p></div>
           </button>
-          <button onClick={() => { setView("mcq"); setMode("exam"); }} className="btn-ripple flex w-full items-center gap-4 rounded-2xl bg-gradient-exam p-5 text-left text-white shadow-md">
+          <button onClick={() => { setView("mcq"); setMode("exam"); }} className="btn-ripple flex w-full items-center gap-4 rounded-lg bg-info/10 p-5 text-left text-foreground shadow-md">
             <GraduationCap className="h-8 w-8 shrink-0" />
-            <div><p className="text-lg font-bold">🔵 Exam Mode</p><p className="text-sm text-white/90">Results after you submit.</p></div>
+            <div><p className="text-lg font-bold">🔵 Exam Mode</p><p className="text-sm text-foreground">Results after you submit.</p></div>
           </button>
         </div>
       ) : (
-        <div className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+        <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
           Is mock ke PDF se options clearly extract nahi ho paye — MCQ mode available nahi. Flashcard mode try karein.
         </div>
       )}
@@ -188,9 +188,9 @@ export default function MockAutoTest() {
           <p className="text-sm font-semibold">🃏 Flashcard Recall ({flash.length})</p>
           <button
             onClick={() => setView("flashcard")}
-            className="btn-ripple flex w-full items-center gap-4 rounded-2xl border bg-card p-4 text-left hover:bg-accent/40"
+            className="btn-ripple flex w-full items-center gap-4 rounded-lg border bg-card p-4 text-left hover:bg-accent/40"
           >
-            <div className="rounded-xl bg-amber-500/15 p-2 text-amber-600"><Layers className="h-5 w-5" /></div>
+            <div className="rounded-xl bg-warning/15 p-2 text-warning"><Layers className="h-5 w-5" /></div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold">Recall mode</p>
               <p className="text-xs text-muted-foreground">Question dekho → apna answer socho → "Show answer" tap karo.</p>
@@ -205,9 +205,9 @@ export default function MockAutoTest() {
 
 function Mini({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-white/15 p-2 backdrop-blur-sm">
+    <div className="rounded-lg bg-muted/50 p-2 backdrop-blur-sm">
       <p className="text-lg font-bold leading-none">{value}</p>
-      <p className="mt-1 text-[10px] uppercase tracking-wide text-white/80">{label}</p>
+      <p className="mt-1 text-[11px] text-foreground">{label}</p>
     </div>
   );
 }
@@ -224,17 +224,17 @@ function FlashcardRunner({ title, rows, onBack }: { title: string; rows: Row[]; 
   return (
     <div className="mx-auto max-w-lg space-y-4 animate-fade-in pb-16">
       <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="mr-1 h-4 w-4" /> Modes</Button>
-      <div className="rounded-2xl border bg-card p-3 flex items-center justify-between text-xs">
+      <div className="rounded-lg border bg-card p-3 flex items-center justify-between text-xs">
         <span className="font-semibold truncate">{title}</span>
         <span className="text-muted-foreground shrink-0">{i + 1} / {rows.length} · ✅ {knownCount}</span>
       </div>
 
-      <div className="rounded-3xl border bg-card p-5 space-y-4 min-h-[280px]">
+      <div className="rounded-lg border bg-card p-5 space-y-4 min-h-[280px]">
         <div className="flex flex-wrap gap-1">
-          {q.q_no && <Badge variant="outline" className="text-[10px]">Q{q.q_no}</Badge>}
-          {q.original_status && <Badge variant="secondary" className="text-[10px]">{q.original_status}</Badge>}
-          {q.subject && <Badge className="bg-primary/10 text-primary text-[10px]">{q.subject}</Badge>}
-          {q.topic && <Badge className="bg-fuchsia-500/10 text-fuchsia-600 text-[10px]">{q.topic}</Badge>}
+          {q.q_no && <Badge variant="outline" className="text-[11px]">Q{q.q_no}</Badge>}
+          {q.original_status && <Badge variant="secondary" className="text-[11px]">{q.original_status}</Badge>}
+          {q.subject && <Badge className="bg-primary/10 text-primary text-[11px]">{q.subject}</Badge>}
+          {q.topic && <Badge className="bg-accent/10 text-accent text-[11px]">{q.topic}</Badge>}
         </div>
         <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">{q.question_text}</p>
 
@@ -245,7 +245,7 @@ function FlashcardRunner({ title, rows, onBack }: { title: string; rows: Row[]; 
               if (!val) return null;
               const isCorrect = reveal && q.correct_option === L.toUpperCase();
               return (
-                <div key={L} className={`rounded-xl border px-3 py-2 ${isCorrect ? "border-emerald-500 bg-emerald-500/10" : ""}`}>
+                <div key={L} className={`rounded-xl border px-3 py-2 ${isCorrect ? "border-success bg-success/10" : ""}`}>
                   <span className="font-bold mr-2">{L.toUpperCase()}.</span>{val}
                 </div>
               );
@@ -254,12 +254,12 @@ function FlashcardRunner({ title, rows, onBack }: { title: string; rows: Row[]; 
         )}
 
         {reveal && (
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 space-y-2">
+          <div className="rounded-xl bg-success/10 border border-success/30 p-3 space-y-2">
             {q.correct_option && (
-              <p className="text-sm"><b className="text-emerald-600">✅ Correct:</b> {q.correct_option}</p>
+              <p className="text-sm"><b className="text-success">✅ Correct:</b> {q.correct_option}</p>
             )}
             {q.marked_option && q.marked_option !== q.correct_option && (
-              <p className="text-xs text-red-600">Your marked: {q.marked_option}</p>
+              <p className="text-xs text-destructive">Your marked: {q.marked_option}</p>
             )}
             {q.explanation && (
               <p className="text-xs text-muted-foreground whitespace-pre-wrap">{q.explanation}</p>
@@ -278,7 +278,7 @@ function FlashcardRunner({ title, rows, onBack }: { title: string; rows: Row[]; 
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" onClick={() => { setKnow({ ...know, [q.id]: false }); next(); }}>
-            <XCircle className="mr-2 h-4 w-4 text-red-500" /> Didn't know
+            <XCircle className="mr-2 h-4 w-4 text-destructive" /> Didn't know
           </Button>
           <Button onClick={() => { setKnow({ ...know, [q.id]: true }); next(); }}>
             <CheckCircle2 className="mr-2 h-4 w-4" /> Got it

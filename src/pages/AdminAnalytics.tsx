@@ -66,7 +66,7 @@ export default function AdminAnalytics() {
         <div className="flex items-center gap-2">
           <Link to="/admin" aria-label="Back to Admin"><Button variant="ghost" size="icon" aria-label="Back"><ArrowLeft className="h-4 w-4" /></Button></Link>
           <BarChart3 className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold">Test Analytics</h1>
+          <h1 className="text-2xl font-semibold">Test Analytics</h1>
         </div>
       </div>
 
@@ -306,8 +306,8 @@ function TestAnalyticsPanel({ test }: { test: Test }) {
                       <td className="p-2 text-xs">{fmtDate(a.created_at)}</td>
                       <td className="p-2 text-center">{a.attempt_no}</td>
                       <td className="p-2 text-center font-semibold">{Number(a.marks_obtained)}</td>
-                      <td className="p-2 text-center text-green-600">{a.correct_count}</td>
-                      <td className="p-2 text-center text-red-600">{a.incorrect_count}</td>
+                      <td className="p-2 text-center text-success">{a.correct_count}</td>
+                      <td className="p-2 text-center text-destructive">{a.incorrect_count}</td>
                       <td className="p-2 text-center text-muted-foreground">{a.skipped_count ?? a.unattempted_count}</td>
                       <td className="p-2 text-center">{a.accuracy}%</td>
                       <td className="p-2 text-center text-xs">{fmtTime(a.time_taken_seconds)}</td>
@@ -334,8 +334,8 @@ function TestAnalyticsPanel({ test }: { test: Test }) {
                     <tr key={q.q_no} className="border-t">
                       <td className="p-2 text-center">{q.q_no}</td>
                       <td className="p-2"><span className="line-clamp-2">{q.text}</span></td>
-                      <td className="p-2 text-center text-green-600">{q.correct_pct}%</td>
-                      <td className="p-2 text-center text-red-600">{q.wrong_pct}%</td>
+                      <td className="p-2 text-center text-success">{q.correct_pct}%</td>
+                      <td className="p-2 text-center text-destructive">{q.wrong_pct}%</td>
                       <td className="p-2 text-center text-muted-foreground">{q.skipped_pct}%</td>
                       <td className="p-2 text-center">{q.most}</td>
                       <td className="p-2 text-center">

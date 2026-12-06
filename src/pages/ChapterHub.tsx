@@ -19,8 +19,8 @@ export default function ChapterHub() {
   }, [chapterId]);
 
   const cards = [
-    { to: `/subjects/${id}/chapter/${chapterId}/tests`, label: "Tests", hi: "टेस्ट", icon: ClipboardList, cls: "bg-gradient-exam" },
-    { to: `/subjects/${id}/chapter/${chapterId}/pdfs`, label: "PDFs", hi: "पीडीएफ", icon: FileText, cls: "bg-gradient-warm" },
+    { to: `/subjects/${id}/chapter/${chapterId}/tests`, label: "Tests", hi: "टेस्ट", icon: ClipboardList, cls: "bg-info/10" },
+    { to: `/subjects/${id}/chapter/${chapterId}/pdfs`, label: "PDFs", hi: "पीडीएफ", icon: FileText, cls: "bg-warning/10" },
   ];
 
   return (
@@ -29,15 +29,15 @@ export default function ChapterHub() {
         <ArrowLeft className="mr-1 h-4 w-4" /> Chapters
       </Button>
 
-      <h1 className="text-2xl font-bold">{name}</h1>
+      <h1 className="text-2xl font-semibold">{name}</h1>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {cards.map((c) => (
           <Link key={c.label} to={c.to}>
             <Card className="group h-full transition-shadow hover:shadow-md">
               <CardContent className="flex items-center gap-4 p-6">
-                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${c.cls}`}>
-                  <c.icon className="h-6 w-6 text-white" />
+                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${c.cls}`}>
+                  <c.icon className="h-6 w-6 text-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-lg font-semibold">{c.label}</h3>

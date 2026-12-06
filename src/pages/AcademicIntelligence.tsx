@@ -27,17 +27,17 @@ type Data = {
 };
 
 const TrendIcon = ({ t }: { t: Row["trend"] }) =>
-  t === "improving" ? <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-  : t === "declining" ? <TrendingDown className="h-3.5 w-3.5 text-red-500" />
+  t === "improving" ? <TrendingUp className="h-3.5 w-3.5 text-success" />
+  : t === "declining" ? <TrendingDown className="h-3.5 w-3.5 text-destructive" />
   : <Minus className="h-3.5 w-3.5 text-muted-foreground" />;
 
 function RowCard({ r, tone }: { r: Row; tone: "strong" | "weak" }) {
-  const bar = tone === "strong" ? "bg-emerald-500/70" : "bg-red-500/70";
+  const bar = tone === "strong" ? "bg-success/70" : "bg-destructive/70";
   return (
     <div className="rounded-lg border bg-muted/30 p-2.5 space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium truncate">{r.name}</p>
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
           <TrendIcon t={r.trend} />
           {r.delta > 0 ? `+${r.delta}` : r.delta}
         </div>
@@ -45,12 +45,12 @@ function RowCard({ r, tone }: { r: Row; tone: "strong" | "weak" }) {
       <div className="h-1.5 rounded-full bg-muted overflow-hidden">
         <div className={`h-full ${bar}`} style={{ width: `${Math.min(100, r.mastery)}%` }} />
       </div>
-      <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
+      <div className="flex flex-wrap gap-1 text-[11px] text-muted-foreground">
         <span>Mastery {r.mastery}%</span>
         {r.wrongs > 0 && <span>· Wrongs {r.wrongs}</span>}
         {r.mistakes > 0 && <span>· Mistakes {r.mistakes}</span>}
         {r.expected_gain > 0 && (
-          <Badge variant="outline" className="ml-auto text-[10px] py-0 px-1 border-primary/30 text-primary">
+          <Badge variant="outline" className="ml-auto text-[11px] py-0 px-1 border-primary/30 text-primary">
             +{r.expected_gain} marks
           </Badge>
         )}
@@ -61,10 +61,10 @@ function RowCard({ r, tone }: { r: Row; tone: "strong" | "weak" }) {
 
 function Stat({ label, value, hint, tint = "from-primary/20 to-primary/5" }: any) {
   return (
-    <div className={`rounded-xl border bg-gradient-to-br ${tint} p-3`}>
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+    <div className={`rounded-lg border border-border bg-card p-4`}>
+      <p className="text-[11px]r text-muted-foreground">{label}</p>
       <p className="text-lg font-bold">{value}</p>
-      {hint && <p className="text-[10px] text-muted-foreground mt-0.5">{hint}</p>}
+      {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
     </div>
   );
 }
@@ -98,7 +98,7 @@ export default function AcademicIntelligence() {
       {/* Header + refresh */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="rounded-xl bg-gradient-to-br from-primary to-secondary p-2 text-primary-foreground shadow-lg shadow-primary/20">
+          <div className="rounded-xl bg-primary/5 p-2 text-primary-foreground shadow-lg shadow-primary/20">
             <Brain className="h-5 w-5" />
           </div>
           <div>
@@ -115,7 +115,7 @@ export default function AcademicIntelligence() {
       </div>
 
       {/* Mentor letter */}
-      <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-secondary/10 backdrop-blur">
+      <Card className="border-primary/30 bg-primary/5 backdrop-blur">
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Sparkles className="h-4 w-4 text-primary" /> AJIT AI — Personal Academic Mentor
@@ -137,7 +137,7 @@ export default function AcademicIntelligence() {
           <div className="flex items-center justify-between text-xs">
             <span>Current Level: <b>{Math.round(t.current_level)}</b></span>
             <span>Target: <b>{t.target_level}</b></span>
-            <span className="text-red-500">Gap: <b>{Math.round(t.gap)}</b></span>
+            <span className="text-destructive">Gap: <b>{Math.round(t.gap)}</b></span>
           </div>
           <Progress value={Math.min(100, t.current_level)} className="h-2" />
           <p className="text-[11px] text-muted-foreground">
@@ -150,13 +150,13 @@ export default function AcademicIntelligence() {
       {/* Totals grid */}
       <section className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Stat label="Full Mocks" value={t.mocks} tint="from-primary/20 to-primary/5" />
-        <Stat label="Practice Tests" value={t.practice_tests} tint="from-sky-500/20 to-sky-500/5" />
-        <Stat label="Revision Tests" value={t.revision_tests} tint="from-violet-500/20 to-violet-500/5" />
-        <Stat label="Wrong Questions" value={t.wrong_questions} tint="from-red-500/20 to-red-500/5" />
-        <Stat label="Avg Mock Accuracy" value={`${t.avg_mock_accuracy}%`} hint={`trend ${t.accuracy_trend.trend}`} tint="from-emerald-500/20 to-emerald-500/5" />
-        <Stat label="Avg Readiness" value={`${t.avg_readiness}%`} hint={`trend ${t.readiness_trend.trend}`} tint="from-indigo-500/20 to-indigo-500/5" />
-        <Stat label="Consistency" value={`${t.consistency}/100`} hint={`${t.completion_rate}% targets done`} tint="from-orange-500/20 to-orange-500/5" />
-        <Stat label="Learning Speed" value={`${t.attempts_per_week}/wk`} hint={`${t.revision_mastered} mastered`} tint="from-yellow-500/20 to-yellow-500/5" />
+        <Stat label="Practice Tests" value={t.practice_tests} tint="from-info/20 to-info/5" />
+        <Stat label="Revision Tests" value={t.revision_tests} tint="from-accent/20 to-accent/5" />
+        <Stat label="Wrong Questions" value={t.wrong_questions} tint="from-destructive/20 to-destructive/5" />
+        <Stat label="Avg Mock Accuracy" value={`${t.avg_mock_accuracy}%`} hint={`trend ${t.accuracy_trend.trend}`} tint="from-success/20 to-success/5" />
+        <Stat label="Avg Readiness" value={`${t.avg_readiness}%`} hint={`trend ${t.readiness_trend.trend}`} tint="from-primary/20 to-primary/5" />
+        <Stat label="Consistency" value={`${t.consistency}/100`} hint={`${t.completion_rate}% targets done`} tint="from-warning/20 to-warning/5" />
+        <Stat label="Learning Speed" value={`${t.attempts_per_week}/wk`} hint={`${t.revision_mastered} mastered`} tint="from-warning/20 to-warning/5" />
       </section>
 
       {/* Subject Intelligence */}
@@ -164,7 +164,7 @@ export default function AcademicIntelligence() {
         <Card className="bg-card/60 backdrop-blur">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-emerald-500" /> Strong Subjects
+              <Trophy className="h-4 w-4 text-success" /> Strong Subjects
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
@@ -175,7 +175,7 @@ export default function AcademicIntelligence() {
         <Card className="bg-card/60 backdrop-blur">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-red-500" /> Weak Subjects
+              <AlertTriangle className="h-4 w-4 text-destructive" /> Weak Subjects
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
@@ -190,7 +190,7 @@ export default function AcademicIntelligence() {
         <Card className="bg-card/60 backdrop-blur">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <BookMarked className="h-4 w-4 text-emerald-500" /> Strong Chapters
+              <BookMarked className="h-4 w-4 text-success" /> Strong Chapters
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
@@ -201,7 +201,7 @@ export default function AcademicIntelligence() {
         <Card className="bg-card/60 backdrop-blur">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-red-500" /> Weak Chapters — Revision Needed
+              <BookOpen className="h-4 w-4 text-destructive" /> Weak Chapters — Revision Needed
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5">
@@ -220,14 +220,14 @@ export default function AcademicIntelligence() {
         </CardHeader>
         <CardContent className="grid gap-2 md:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold text-emerald-500 mb-1.5">Strong Topics</p>
+            <p className="text-[11px] font-semibold text-success mb-1.5">Strong Topics</p>
             <div className="space-y-1.5">
               {data.strong_topics.length === 0 && <p className="text-xs text-muted-foreground">—</p>}
               {data.strong_topics.map(r => <RowCard key={r.name} r={r} tone="strong" />)}
             </div>
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-red-500 mb-1.5">Repeated Error Topics</p>
+            <p className="text-[11px] font-semibold text-destructive mb-1.5">Repeated Error Topics</p>
             <div className="space-y-1.5">
               {data.weak_topics.length === 0 && <p className="text-xs text-muted-foreground">—</p>}
               {data.weak_topics.map(r => <RowCard key={r.name} r={r} tone="weak" />)}
@@ -264,10 +264,10 @@ export default function AcademicIntelligence() {
             {data.timeline.map((ev, i) => (
               <div key={i} className="flex items-center justify-between gap-2 rounded-md border bg-muted/30 px-2 py-1.5 text-xs">
                 <div className="min-w-0 flex items-center gap-2">
-                  <Badge variant="outline" className="text-[10px] uppercase">{ev.type}</Badge>
+                  <Badge variant="outline" className="text-[11px] uppercase">{ev.type}</Badge>
                   <span className="truncate">{ev.label}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground shrink-0">
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
                   {ev.value?.accuracy != null && <span>{ev.value.accuracy}%</span>}
                   {ev.value?.readiness != null && <span>· R {ev.value.readiness}</span>}
                   <Timer className="h-3 w-3" />

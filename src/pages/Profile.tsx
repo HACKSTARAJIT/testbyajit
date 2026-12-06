@@ -43,7 +43,7 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">मेरी प्रोफ़ाइल / My Profile</h1>
+      <h1 className="text-2xl font-semibold">मेरी प्रोफ़ाइल / My Profile</h1>
 
       <Card>
         <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">

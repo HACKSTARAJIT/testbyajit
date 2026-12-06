@@ -108,11 +108,11 @@ export default function RevisionRunner() {
     })();
   }, [user, testId, countParam]);
 
-  if (loading) return <div className="space-y-3"><Skeleton className="h-48 rounded-3xl" /><Skeleton className="h-32 rounded-2xl" /></div>;
+  if (loading) return <div className="space-y-3"><Skeleton className="h-48 rounded-lg" /><Skeleton className="h-32 rounded-lg" /></div>;
 
   if (!user)
     return (
-      <div className="rounded-3xl border bg-card p-10 text-center text-muted-foreground">
+      <div className="rounded-lg border bg-card p-10 text-center text-muted-foreground">
         <p>Sign in to start your revision.</p>
         <Button className="mt-4" onClick={() => navigate("/auth")}>Sign In</Button>
       </div>
@@ -120,7 +120,7 @@ export default function RevisionRunner() {
 
   if (questions.length === 0)
     return (
-      <div className="rounded-3xl border bg-card p-10 text-center text-muted-foreground animate-fade-in">
+      <div className="rounded-lg border bg-card p-10 text-center text-muted-foreground animate-fade-in">
         <ListChecks className="mx-auto h-10 w-10" />
         <p className="mt-3 font-semibold">Nothing to revise right now 🎉</p>
         <p className="mt-1 text-sm">Attempt tests to build your smart revision set. Mastered questions move out automatically.</p>
@@ -152,22 +152,22 @@ export default function RevisionRunner() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 animate-fade-in">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="mr-1 h-4 w-4" /> Back</Button>
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="mt-1 text-white/85">{questions.length} question{questions.length !== 1 ? "s" : ""} to revise · master after 2 correct in a row</p>
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <p className="mt-1 text-foreground">{questions.length} question{questions.length !== 1 ? "s" : ""} to revise · master after 2 correct in a row</p>
       </div>
       <ShuffleModeSetting value={shuffle} onChange={setShuffle} />
       <p className="text-center font-semibold">Choose Mode</p>
       <div className="grid gap-3">
-        <button onClick={() => setMode("practice")} className="btn-ripple flex items-center gap-4 rounded-2xl bg-gradient-practice p-5 text-left text-white shadow-md">
+        <button onClick={() => setMode("practice")} className="btn-ripple flex items-center gap-4 rounded-lg h-auto min-h-24 whitespace-normal border border-success/25 bg-success/5 p-5 text-left text-foreground shadow-md">
           <Zap className="h-8 w-8 shrink-0" />
-          <div><p className="text-lg font-bold">🟢 Practice Mode</p><p className="text-sm text-white/90">Instant feedback & explanations.</p></div>
+          <div><p className="text-lg font-bold">🟢 Practice Mode</p><p className="text-sm text-foreground">Instant feedback & explanations.</p></div>
         </button>
-        <button onClick={() => setMode("exam")} className="btn-ripple flex items-center gap-4 rounded-2xl bg-gradient-exam p-5 text-left text-white shadow-md">
+        <button onClick={() => setMode("exam")} className="btn-ripple flex items-center gap-4 rounded-lg h-auto min-h-24 whitespace-normal border border-info/25 bg-info/5 p-5 text-left text-foreground shadow-md">
           <GraduationCap className="h-8 w-8 shrink-0" />
-          <div><p className="text-lg font-bold">🔵 Exam Mode</p><p className="text-sm text-white/90">Results after you submit.</p></div>
+          <div><p className="text-lg font-bold">🔵 Exam Mode</p><p className="text-sm text-foreground">Results after you submit.</p></div>
         </button>
       </div>
     </div>

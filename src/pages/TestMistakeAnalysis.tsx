@@ -115,7 +115,7 @@ export default function TestMistakeAnalysis() {
   }, [dna]);
 
   if (loading) {
-    return <div className="space-y-4"><Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-64 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div>;
+    return <div className="space-y-4"><Skeleton className="h-32 rounded-lg" /><Skeleton className="h-64 rounded-lg" /><Skeleton className="h-96 rounded-lg" /></div>;
   }
 
   if (!attempt) {
@@ -142,7 +142,7 @@ export default function TestMistakeAnalysis() {
       </div>
 
       {/* Header */}
-      <Card className="overflow-hidden border-primary/20 bg-gradient-hero text-primary-foreground">
+      <Card className="overflow-hidden border-primary/20 bg-featured text-featured-foreground">
         <CardContent className="space-y-2 p-5">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-80">
             <Sparkles className="h-3 w-3" /> AJIT AI Mistake Intelligence
@@ -163,7 +163,7 @@ export default function TestMistakeAnalysis() {
 
       {analysing && (
         <Card className="border-primary/30"><CardContent className="flex items-center gap-3 py-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <Sparkles className="h-5 w-5 animate-pulse text-primary" />
           </div>
           <div><p className="font-semibold">AJIT AI is analysing your mistakes…</p>
@@ -175,9 +175,9 @@ export default function TestMistakeAnalysis() {
         <>
           {/* Coach summary */}
           {analysis.coach_summary && (
-            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+            <Card className="border-primary/20 bg-primary/5">
               <CardContent className="flex gap-3 p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
@@ -298,8 +298,8 @@ export default function TestMistakeAnalysis() {
 
 function MiniStat({ icon: Icon, label, value }: { icon: any; label: string; value: any }) {
   return (
-    <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md">
-      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide opacity-80"><Icon className="h-3 w-3" />{label}</div>
+    <div className="rounded-xl border border-border bg-muted/30 p-2.5 backdrop-blur-md">
+      <div className="flex items-center gap-1 text-[11px] opacity-80"><Icon className="h-3 w-3" />{label}</div>
       <div className="text-lg font-bold leading-none">{value}</div>
     </div>
   );
@@ -308,15 +308,15 @@ function MiniStat({ icon: Icon, label, value }: { icon: any; label: string; valu
 function RepeatedWeaknessAlerts({ items }: { items: any[] }) {
   if (!Array.isArray(items) || items.length === 0) return null;
   return (
-    <Card className="border-amber-500/30 bg-amber-500/5">
+    <Card className="border-warning/30 bg-warning/5">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <AlertTriangle className="h-4 w-4 text-amber-600" /> बार-बार कमजोर Topics
+          <AlertTriangle className="h-4 w-4 text-warning" /> बार-बार कमजोर Topics
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {items.map((r: any, i: number) => (
-          <div key={i} className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-background/60 p-2.5 text-sm">
+          <div key={i} className="flex items-start gap-2 rounded-xl border border-warning/20 bg-background/60 p-2.5 text-sm">
             <span className="leading-relaxed">
               {r.alert ?? `⚠️ ${r.topic} पिछले ${r.tests} tests में weak Topic रहा है।`}
             </span>
@@ -355,9 +355,9 @@ function TopicMistakeGroups({ items }: { items: any[] }) {
                 <div key={i} className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-medium text-foreground">• {t.topic}</span>
                   {t.subtopic && <span className="text-muted-foreground">({t.subtopic})</span>}
-                  {t.chapter && <Badge variant="outline" className="text-[10px]">{t.chapter}</Badge>}
-                  {t.wrong > 0 && <Badge className="bg-rose-500/15 text-rose-700 text-[10px]">{t.wrong} Wrong</Badge>}
-                  {t.skipped > 0 && <Badge className="bg-amber-500/15 text-amber-700 text-[10px]">{t.skipped} Skipped</Badge>}
+                  {t.chapter && <Badge variant="outline" className="text-[11px]">{t.chapter}</Badge>}
+                  {t.wrong > 0 && <Badge className="bg-destructive/15 text-destructive text-[11px]">{t.wrong} Wrong</Badge>}
+                  {t.skipped > 0 && <Badge className="bg-warning/15 text-warning text-[11px]">{t.skipped} Skipped</Badge>}
                   {t.lost_marks > 0 && <span className="text-muted-foreground">-{t.lost_marks} अंक</span>}
                 </div>
               ))}
@@ -378,8 +378,8 @@ function HindiReport({ report, attempt }: { report: any; attempt: any }) {
         <div className="mt-1 flex flex-wrap gap-1.5">
           {arr.map((x: string, i: number) => (
             <Badge key={i} variant="outline" className={tone === "good"
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-700"}>{x}</Badge>
+              ? "border-success/40 bg-success/10 text-success"
+              : "border-destructive/40 bg-destructive/10 text-destructive"}>{x}</Badge>
           ))}
         </div>
       </div>
@@ -402,7 +402,7 @@ function HindiReport({ report, attempt }: { report: any; attempt: any }) {
             ["Accuracy", `${attempt?.accuracy ?? 0}%`],
           ].map(([l, v]) => (
             <div key={l as string} className="rounded-xl border bg-muted/30 p-2 text-center">
-              <p className="text-[10px] text-muted-foreground">{l}</p>
+              <p className="text-[11px] text-muted-foreground">{l}</p>
               <p className="text-sm font-bold tabular-nums">{v as any}</p>
             </div>
           ))}
@@ -494,7 +494,7 @@ function HindiReport({ report, attempt }: { report: any; attempt: any }) {
 
 function StrengthWeakness({ overall }: { overall: any }) {
   const chip = (name: string, tone: "good" | "bad") => (
-    <Badge key={name} variant="outline" className={tone === "good" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700" : "border-rose-500/40 bg-rose-500/10 text-rose-700"}>
+    <Badge key={name} variant="outline" className={tone === "good" ? "border-success/40 bg-success/10 text-success" : "border-destructive/40 bg-destructive/10 text-destructive"}>
       {name}
     </Badge>
   );
@@ -549,7 +549,7 @@ function TimeAndThinking({ time, thinking, attempt }: { time: any; thinking: any
 function TimeStat({ icon: Icon, label, value }: any) {
   return (
     <div className="rounded-lg border bg-card p-2.5">
-      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground"><Icon className="h-3 w-3" />{label}</div>
+      <div className="flex items-center gap-1 text-[11px] text-muted-foreground"><Icon className="h-3 w-3" />{label}</div>
       <div className="mt-0.5 text-base font-bold tabular-nums">{value}</div>
     </div>
   );
@@ -576,7 +576,7 @@ function MemorySection({ memory }: { memory: any }) {
         )}
         {(memory.revision_due ?? []).length > 0 && (
           <div><p className="text-xs font-semibold text-muted-foreground">Revision due</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">{memory.revision_due.map((c: string) => <Badge key={c} className="bg-orange-500/15 text-orange-700">{c}</Badge>)}</div></div>
+            <div className="mt-1 flex flex-wrap gap-1.5">{memory.revision_due.map((c: string) => <Badge key={c} className="bg-warning/15 text-warning">{c}</Badge>)}</div></div>
         )}
       </CardContent>
     </Card>
@@ -587,12 +587,12 @@ function ExpectedImprovements({ items }: { items: any[] }) {
   if (!items?.length) return null;
   const total = items.reduce((s, i) => s + (Number(i.expected_marks) || 0), 0);
   return (
-    <Card className="border-emerald-500/30 bg-emerald-500/5">
-      <CardHeader><CardTitle className="flex items-center gap-2 text-base"><TrendingUp className="h-4 w-4 text-emerald-600" /> Expected Mark Improvements (+{total})</CardTitle></CardHeader>
+    <Card className="border-success/30 bg-success/5">
+      <CardHeader><CardTitle className="flex items-center gap-2 text-base"><TrendingUp className="h-4 w-4 text-success" /> Expected Mark Improvements (+{total})</CardTitle></CardHeader>
       <CardContent className="space-y-2">
         {items.map((it, i) => (
           <div key={i} className="flex items-start gap-3 rounded-lg border bg-card p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 font-bold text-emerald-700">+{it.expected_marks}</div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success/15 font-bold text-success">+{it.expected_marks}</div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{it.action}</p>
               {it.why && <p className="text-xs text-muted-foreground">{it.why}</p>}
@@ -615,7 +615,7 @@ function MistakeSpotlight({ overall }: { overall: any }) {
     <div className="grid gap-2 sm:grid-cols-3">
       {items.map((it) => (
         <Card key={it.label}><CardContent className="space-y-1 p-3">
-          <p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground"><it.icon className="h-3 w-3" />{it.label}</p>
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><it.icon className="h-3 w-3" />{it.label}</p>
           <p className="text-sm font-semibold">{it.value}</p>
         </CardContent></Card>
       ))}
@@ -631,13 +631,13 @@ function DifficultyBreakdown({ analyses }: { analyses: any[] }) {
     <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><AlertTriangle className="h-4 w-4 text-primary" /> Difficulty of Mistakes</CardTitle></CardHeader>
       <CardContent className="space-y-2">
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-emerald-500/10 p-3"><p className="text-2xl font-bold text-emerald-700">{buckets.easy}</p><p className="text-[10px]">Easy wrong</p></div>
-          <div className="rounded-xl bg-amber-500/10 p-3"><p className="text-2xl font-bold text-amber-700">{buckets.medium}</p><p className="text-[10px]">Medium wrong</p></div>
-          <div className="rounded-xl bg-rose-500/10 p-3"><p className="text-2xl font-bold text-rose-700">{buckets.hard}</p><p className="text-[10px]">Hard wrong</p></div>
+          <div className="rounded-xl bg-success/10 p-3"><p className="text-2xl font-semibold text-success">{buckets.easy}</p><p className="text-[11px]">Easy wrong</p></div>
+          <div className="rounded-xl bg-warning/10 p-3"><p className="text-2xl font-semibold text-warning">{buckets.medium}</p><p className="text-[11px]">Medium wrong</p></div>
+          <div className="rounded-xl bg-destructive/10 p-3"><p className="text-2xl font-semibold text-destructive">{buckets.hard}</p><p className="text-[11px]">Hard wrong</p></div>
         </div>
         {easyWrong > 0 && (
-          <Alert className="border-orange-500/40 bg-orange-500/5">
-            <AlertTriangle className="h-4 w-4 text-orange-600" />
+          <Alert className="border-warning/40 bg-warning/5">
+            <AlertTriangle className="h-4 w-4 text-warning" />
             <AlertDescription className="text-xs">
               {easyWrong} easy question{easyWrong > 1 ? "s were" : " was"} wrong — likely careless or reading mistakes. Recovering these is your fastest score jump.
             </AlertDescription>
@@ -649,9 +649,9 @@ function DifficultyBreakdown({ analyses }: { analyses: any[] }) {
 }
 
 function QuestionCard({ qa, q, selected }: { qa: any; q: any; selected?: string }) {
-  const diffCls = qa.difficulty === "hard" ? "bg-rose-500/15 text-rose-700"
-    : qa.difficulty === "easy" ? "bg-emerald-500/15 text-emerald-700"
-      : "bg-amber-500/15 text-amber-700";
+  const diffCls = qa.difficulty === "hard" ? "bg-destructive/15 text-destructive"
+    : qa.difficulty === "easy" ? "bg-success/15 text-success"
+      : "bg-warning/15 text-warning";
   return (
     <Card className="border-l-4 border-l-primary/60">
       <CardContent className="space-y-3 p-4">
@@ -671,13 +671,13 @@ function QuestionCard({ qa, q, selected }: { qa: any; q: any; selected?: string 
               const isSelected = selected === k;
               return (
                 <div key={k} className={`flex items-start gap-2 rounded-lg border p-2 text-xs ${
-                  isCorrect ? "border-emerald-500/50 bg-emerald-500/10"
-                    : isSelected ? "border-rose-500/50 bg-rose-500/10"
+                  isCorrect ? "border-success/50 bg-success/10"
+                    : isSelected ? "border-destructive/50 bg-destructive/10"
                       : "border-border"
                 }`}>
                   <span className="font-bold">{k}.</span><span className="flex-1">{val}</span>
-                  {isCorrect && <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" />}
-                  {isSelected && !isCorrect && <XCircle className="h-3 w-3 shrink-0 text-rose-600" />}
+                  {isCorrect && <CheckCircle2 className="h-3 w-3 shrink-0 text-success" />}
+                  {isSelected && !isCorrect && <XCircle className="h-3 w-3 shrink-0 text-destructive" />}
                 </div>
               );
             })}
@@ -693,10 +693,10 @@ function QuestionCard({ qa, q, selected }: { qa: any; q: any; selected?: string 
         )}
         <div className="grid gap-2 sm:grid-cols-2">
           {qa.suggested_improvement && (
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5"><p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-primary"><Lightbulb className="h-3 w-3" />Fix</p><p className="mt-1 text-xs">{qa.suggested_improvement}</p></div>
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5"><p className="flex items-center gap-1 text-[11px] text-primary"><Lightbulb className="h-3 w-3" />Fix</p><p className="mt-1 text-xs">{qa.suggested_improvement}</p></div>
           )}
           {qa.suggested_revision && (
-            <div className="rounded-lg border border-secondary/30 bg-secondary/5 p-2.5"><p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-secondary-foreground"><RefreshCw className="h-3 w-3" />Revise</p><p className="mt-1 text-xs">{qa.suggested_revision}</p></div>
+            <div className="rounded-lg border border-secondary/30 bg-secondary/5 p-2.5"><p className="flex items-center gap-1 text-[11px] text-secondary-foreground"><RefreshCw className="h-3 w-3" />Revise</p><p className="mt-1 text-xs">{qa.suggested_revision}</p></div>
           )}
         </div>
         {q?.explanation && (
@@ -714,8 +714,8 @@ function ActionPlan({ plan }: { plan: any }) {
   const cols = [
     { key: "today", label: "Today", icon: Zap, tone: "bg-primary/10 text-primary" },
     { key: "tomorrow", label: "Tomorrow", icon: Clock, tone: "bg-secondary/20 text-secondary-foreground" },
-    { key: "this_week", label: "This Week", icon: CalendarClock, tone: "bg-emerald-500/10 text-emerald-700" },
-    { key: "this_month", label: "This Month", icon: Trophy, tone: "bg-amber-500/10 text-amber-700" },
+    { key: "this_week", label: "This Week", icon: CalendarClock, tone: "bg-success/10 text-success" },
+    { key: "this_month", label: "This Month", icon: Trophy, tone: "bg-warning/10 text-warning" },
   ];
   return (
     <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="h-4 w-4 text-primary" /> Personalised Action Plan</CardTitle></CardHeader>
@@ -724,7 +724,7 @@ function ActionPlan({ plan }: { plan: any }) {
           const items: string[] = plan[c.key] ?? [];
           return (
             <div key={c.key} className="rounded-xl border p-3">
-              <p className={`mb-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${c.tone}`}>
+              <p className={`mb-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${c.tone}`}>
                 <c.icon className="h-3 w-3" />{c.label}
               </p>
               {items.length === 0 ? <p className="text-xs text-muted-foreground">—</p> : (

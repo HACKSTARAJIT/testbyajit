@@ -202,18 +202,18 @@ export default function MockMistakesSubject() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/mock-mistakes")}>
         <ArrowLeft className="mr-1 h-4 w-4" /> Mock Mistakes
       </Button>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
-        <h1 className="font-display text-2xl font-bold">{subjectName}</h1>
-        <p className="text-sm text-white/85">Your mocks in this subject</p>
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
+        <h1 className="font-display text-2xl font-semibold">{subjectName}</h1>
+        <p className="text-sm text-foreground">Your mocks in this subject</p>
       </div>
 
       <Tabs defaultValue="mocks" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 rounded-2xl">
+        <TabsList className="grid w-full grid-cols-2 rounded-lg">
           <TabsTrigger value="mocks" className="rounded-xl">📄 Mock Tests</TabsTrigger>
           <TabsTrigger value="chapters" className="rounded-xl">🧠 AI Chapters</TabsTrigger>
         </TabsList>
@@ -221,9 +221,9 @@ export default function MockMistakesSubject() {
         <TabsContent value="mocks" className="mt-4 space-y-4">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button className="w-full rounded-2xl"><Plus className="mr-1 h-4 w-4" /> Create New Mock</Button>
+              <Button className="rounded-lg"><Plus className="mr-1 h-4 w-4" /> Create New Mock</Button>
             </DialogTrigger>
-            <DialogContent className="rounded-2xl">
+            <DialogContent className="rounded-lg">
               <DialogHeader><DialogTitle>Create New Mock</DialogTitle></DialogHeader>
               <Input
                 placeholder="Mock Name (e.g. SSC CGL Mock 01)"
@@ -240,15 +240,15 @@ export default function MockMistakesSubject() {
           </Dialog>
 
           {loading ? (
-            <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
+            <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-lg" />)}</div>
           ) : mocks.length === 0 ? (
-            <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+            <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
               <FileText className="mx-auto h-10 w-10" />
               <p className="mt-3 font-semibold">No mocks yet</p>
               <p className="mt-1 text-sm">Create your first mock to start saving mistakes.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
               {mocks.map((m) => {
                 const job = latestJob("mock", m.id);
                 const jobIsActive = job && activeStatuses.includes(job.status);
@@ -270,13 +270,13 @@ export default function MockMistakesSubject() {
                         ? `Partially Organized — ${classifiedQuestions}/${totalQuestions}`
                         : "Not Organized";
                 return (
-                  <div key={m.id} className="glass-card space-y-3 rounded-2xl p-4">
+                  <div key={m.id} className="glass-card space-y-3 rounded-lg p-4">
                     <div className="flex items-center gap-3">
                       <button
                         className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         onClick={() => navigate(`/mock-mistakes/${encodeURIComponent(subjectName)}/${m.id}`)}
                       >
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
                           <FileText className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -342,7 +342,7 @@ export default function MockMistakesSubject() {
 
         <TabsContent value="chapters" className="mt-4 space-y-4">
           {chapters.length > 0 && (
-            <div className="glass-card space-y-2 rounded-2xl p-4">
+            <div className="glass-card space-y-2 rounded-lg p-4">
               <p className="text-sm font-semibold">🧠 Rebuild AI Hierarchy</p>
               <p className="text-xs text-muted-foreground">
                 Existing saved classifications से Subject → Chapter → Topic → Sub-topic hierarchy को दोबारा calculate करें। यह AI reclassification नहीं चलाता।
@@ -353,9 +353,9 @@ export default function MockMistakesSubject() {
             </div>
           )}
           {chaptersLoading ? (
-            <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}</div>
+            <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-lg" />)}</div>
           ) : chapters.length === 0 ? (
-            <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+            <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
               <FolderTree className="mx-auto h-10 w-10" />
               <p className="mt-3 font-semibold">No AI Chapters yet</p>
               <p className="mt-1 text-sm">Open a mock and press 🧠 AI Organize to classify your imported questions.</p>
@@ -363,7 +363,7 @@ export default function MockMistakesSubject() {
           ) : (
             <Accordion type="multiple" className="space-y-3">
               {chapters.map((c) => (
-                <AccordionItem key={c.chapter} value={c.chapter} className="glass-card rounded-2xl border-0 px-4">
+                <AccordionItem key={c.chapter} value={c.chapter} className="glass-card rounded-lg border-0 px-4">
                   <AccordionTrigger className="hover:no-underline">
                     <div className="min-w-0 text-left">
                       <p className="truncate font-semibold">{c.chapter}</p>
@@ -380,7 +380,7 @@ export default function MockMistakesSubject() {
                           <AccordionItem
                             key={t.topic}
                             value={`${c.chapter}|||${t.topic}`}
-                            className="rounded-2xl border-0 bg-muted/40 px-4"
+                            className="border-l border-border bg-transparent pl-4"
                           >
                             <AccordionTrigger className="hover:no-underline">
                               <div className="min-w-0 text-left">

@@ -8,14 +8,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Trophy, Sparkles, TrendingUp, Calendar, Target } from "lucide-react";
 
 const labelColor = (l?: string) => ({
-  Excellent: "text-emerald-500", Good: "text-sky-500", Average: "text-amber-500", Poor: "text-rose-500",
+  Excellent: "text-success", Good: "text-info", Average: "text-warning", Poor: "text-destructive",
 }[l ?? ""] ?? "text-muted-foreground");
 
 const seriousnessColor = (l?: string) => ({
-  "Highly Committed": "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
-  "Committed": "bg-sky-500/15 text-sky-500 border-sky-500/30",
-  "Needs More Discipline": "bg-amber-500/15 text-amber-500 border-amber-500/30",
-  "Irregular": "bg-rose-500/15 text-rose-500 border-rose-500/30",
+  "Highly Committed": "bg-success/15 text-success border-success/30",
+  "Committed": "bg-info/15 text-info border-info/30",
+  "Needs More Discipline": "bg-warning/15 text-warning border-warning/30",
+  "Irregular": "bg-destructive/15 text-destructive border-destructive/30",
 }[l ?? ""] ?? "");
 
 export default function Accountability() {
@@ -55,7 +55,7 @@ export default function Accountability() {
   return (
     <div className="space-y-4 pb-24">
       <header className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/5 text-foreground shadow">
           <Target className="h-5 w-5" />
         </div>
         <div>
@@ -64,7 +64,7 @@ export default function Accountability() {
         </div>
       </header>
 
-      <Card className="rounded-3xl border-primary/30 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent">
+      <Card className="rounded-lg border-primary/30 bg-primary/5">
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -92,11 +92,11 @@ export default function Accountability() {
                 </Badge>
               )}
               <div className="rounded-xl bg-background/50 p-3">
-                <p className="text-[10px] font-bold uppercase text-muted-foreground">AI Analysis</p>
+                <p className="text-[11px] font-bold uppercase text-muted-foreground">AI Analysis</p>
                 <p className="mt-1 text-sm">{today.analysis}</p>
               </div>
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
-                <p className="flex items-center gap-1 text-[10px] font-bold uppercase text-primary">
+                <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-primary">
                   <Sparkles className="h-3 w-3" /> AJIT AI Mentor
                 </p>
                 <p className="mt-1 text-sm">{today.mentor_message}</p>
@@ -130,7 +130,7 @@ export default function Accountability() {
         <TabsContent value="history" className="mt-3 space-y-2">
           {reviews.length === 0 && <p className="text-sm text-muted-foreground">No history yet.</p>}
           {reviews.map(r => (
-            <Card key={r.id} className="rounded-2xl">
+            <Card key={r.id} className="rounded-lg">
               <CardContent className="space-y-1 p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold">{r.review_date}</span>
@@ -150,16 +150,16 @@ export default function Accountability() {
 function Stat({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
   return (
     <div className="rounded-xl bg-background/50 p-2 text-center">
-      <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase text-muted-foreground">{label}</p>
       <p className={`text-lg font-bold tabular-nums ${color ?? ""}`}>{value}</p>
-      {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
 
 function PeriodSummary({ period, s }: { period: string; s: any }) {
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardContent className="space-y-3 p-4">
         <p className="text-xs font-bold uppercase text-muted-foreground">{period}</p>
         <div className="grid grid-cols-3 gap-2">

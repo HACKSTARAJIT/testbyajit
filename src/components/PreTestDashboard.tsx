@@ -87,7 +87,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
   }, [testId, userId]);
 
   if (!userId) return null;
-  if (loading) return <Skeleton className="h-64 rounded-3xl" />;
+  if (loading) return <Skeleton className="h-64 rounded-lg" />;
 
   const denom = totalMarks ?? totalQuestions;
   const hasHistory = attempts.length > 0;
@@ -166,25 +166,25 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
   return (
     <div className="space-y-4 animate-fade-in">
       {/* MISSION */}
-      <div className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/15 via-background to-purple-500/10 p-5 shadow-lg backdrop-blur">
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-5 shadow-lg backdrop-blur">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
           <Rocket className="h-4 w-4" /> 🎯 Mission: {hasHistory ? "Beat Your Personal Best" : "Set Your First Benchmark"}
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-background/60 p-2.5 backdrop-blur">
-            <p className="text-[10px] uppercase text-muted-foreground">Previous Best</p>
+          <div className="rounded-lg bg-background/60 p-2.5 backdrop-blur">
+            <p className="text-[11px] uppercase text-muted-foreground">Previous Best</p>
             <p className="text-lg font-bold">{bestMarks}<span className="text-xs text-muted-foreground">/{denom}</span></p>
           </div>
-          <div className="rounded-2xl bg-primary/15 p-2.5 ring-1 ring-primary/30">
-            <p className="text-[10px] uppercase text-primary/80">Today's Target</p>
+          <div className="rounded-lg bg-primary/15 p-2.5 ring-1 ring-primary/30">
+            <p className="text-[11px] uppercase text-primary/80">Today's Target</p>
             <p className="text-lg font-bold text-primary">{target}<span className="text-xs">/{denom}</span></p>
           </div>
-          <div className="rounded-2xl bg-background/60 p-2.5 backdrop-blur">
-            <p className="text-[10px] uppercase text-muted-foreground">Confidence</p>
-            <p className="text-lg font-bold text-emerald-500">{confidence}%</p>
+          <div className="rounded-lg bg-background/60 p-2.5 backdrop-blur">
+            <p className="text-[11px] uppercase text-muted-foreground">Confidence</p>
+            <p className="text-lg font-bold text-success">{confidence}%</p>
           </div>
         </div>
-        <div className="mt-3 rounded-2xl bg-background/50 p-3 text-xs">
+        <div className="mt-3 rounded-lg bg-background/50 p-3 text-xs">
           <p className="font-semibold text-primary flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" /> AJIT AI Prediction</p>
           <p className="mt-1 text-muted-foreground leading-relaxed">
             {gap > 0
@@ -199,7 +199,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <QuickCard icon={<History className="h-3.5 w-3.5" />} label="Last Score"
           value={latest ? `${Number(latest.marks_obtained)}/${denom}` : "—"} sub={latest ? fmtDate(latest.updated_at) : "First try"} />
-        <QuickCard icon={<Trophy className="h-3.5 w-3.5 text-amber-500" />} label="Best"
+        <QuickCard icon={<Trophy className="h-3.5 w-3.5 text-warning" />} label="Best"
           value={best ? `${bestMarks}/${denom}` : "—"} sub={best ? `${accuracyOf(best)}%` : "—"} accent="amber" />
         <QuickCard icon={<Zap className="h-3.5 w-3.5" />} label="Attempts" value={String(attempts.length)}
           sub={attempts.length ? `avg ${avgScore}` : "none"} />
@@ -218,7 +218,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
             <Row k="Time Taken" v={fmtTime(latest!.time_taken_seconds)} />
             <Row k="Attempt #" v={String(attempts.length)} />
           </SectionCard>
-          <SectionCard title="Best Performance" icon={<Trophy className="h-4 w-4 text-amber-500" />}>
+          <SectionCard title="Best Performance" icon={<Trophy className="h-4 w-4 text-warning" />}>
             <Row k="Best Score" v={`${bestMarks}/${denom}`} />
             <Row k="Best Accuracy" v={`${accuracyOf(best!)}%`} />
             <Row k="Fastest Time" v={fmtTime(fastest)} />
@@ -230,7 +230,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
 
       {/* IMPROVEMENT */}
       {prev && latest && (
-        <div className="rounded-2xl border bg-card/60 p-3 backdrop-blur">
+        <div className="rounded-lg border bg-card/60 p-3 backdrop-blur">
           <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" /> Change vs Previous Attempt
           </p>
@@ -244,8 +244,8 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
 
       {/* MISTAKE SUMMARY + AI ANALYSIS */}
       {(distEntries.length > 0 || mistake?.coach_summary) && (
-        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-3">
-          <p className="text-xs font-semibold uppercase text-orange-600 flex items-center gap-1">
+        <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
+          <p className="text-xs font-semibold uppercase text-warning flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5" /> Last AI Analysis
           </p>
           {mistake?.coach_summary && (
@@ -254,7 +254,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
           {distEntries.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {distEntries.map(([k, v]) => (
-                <Badge key={k} variant="outline" className="border-orange-500/40 bg-background/60 text-[11px]">
+                <Badge key={k} variant="outline" className="border-warning/40 bg-background/60 text-[11px]">
                   {k}: {distTotal ? Math.round((v / distTotal) * 100) : 0}%
                 </Badge>
               ))}
@@ -265,7 +265,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
 
       {/* REVISION */}
       {revTotal > 0 && (
-        <div className="rounded-2xl border bg-card/60 p-3">
+        <div className="rounded-lg border bg-card/60 p-3">
           <p className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
             <BookOpen className="h-3.5 w-3.5" /> Smart Revision Status
           </p>
@@ -275,14 +275,14 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
             <Stat label="% Done" value={`${revPct}%`} />
           </div>
           <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-emerald-500 transition-all" style={{ width: `${revPct}%` }} />
+            <div className="h-full bg-success transition-all" style={{ width: `${revPct}%` }} />
           </div>
         </div>
       )}
 
       {/* READINESS */}
-      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3">
-        <p className="text-xs font-semibold uppercase text-emerald-600 flex items-center gap-1">
+      <div className="rounded-lg border border-success/30 bg-success/5 p-3">
+        <p className="text-xs font-semibold uppercase text-success flex items-center gap-1">
           <Flame className="h-3.5 w-3.5" /> Readiness Score
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
@@ -293,7 +293,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
       </div>
 
       {/* MENTOR ADVICE */}
-      <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3">
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
         <p className="text-xs font-semibold uppercase text-primary flex items-center gap-1">
           <Brain className="h-3.5 w-3.5" /> AJIT AI Pre-Test Mentor
         </p>
@@ -309,7 +309,7 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
 
       {/* PREDICTED IMPROVEMENT */}
       {predictedImprovements.length > 0 && (
-        <div className="rounded-2xl border bg-card/60 p-3">
+        <div className="rounded-lg border bg-card/60 p-3">
           <p className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" /> Predicted Improvement
           </p>
@@ -317,12 +317,12 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
             {predictedImprovements.map((p) => (
               <div key={p.label} className="flex items-center justify-between text-sm">
                 <span className="text-foreground/90">{p.label}</span>
-                <Badge variant="outline" className="border-emerald-500/40 text-emerald-600">+{p.marks} marks</Badge>
+                <Badge variant="outline" className="border-success/40 text-success">+{p.marks} marks</Badge>
               </div>
             ))}
             <div className="mt-2 flex items-center justify-between border-t pt-2 text-sm font-semibold">
               <span>Potential Total</span>
-              <span className="text-emerald-600">+{potential} marks</span>
+              <span className="text-success">+{potential} marks</span>
             </div>
           </div>
         </div>
@@ -332,18 +332,18 @@ export function PreTestDashboard({ testId, userId, totalMarks, totalQuestions, u
 }
 
 function QuickCard({ icon, label, value, sub, accent }: { icon: React.ReactNode; label: string; value: string; sub?: string; accent?: "amber" | "orange" }) {
-  const tone = accent === "amber" ? "text-amber-600" : accent === "orange" ? "text-orange-600" : "text-foreground";
+  const tone = accent === "amber" ? "text-warning" : accent === "orange" ? "text-warning" : "text-foreground";
   return (
     <div className="rounded-xl border bg-card/60 p-2 backdrop-blur">
-      <div className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground">{icon}{label}</div>
+      <div className="flex items-center gap-1 text-[11px] uppercase text-muted-foreground">{icon}{label}</div>
       <p className={`mt-0.5 text-sm font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
 function SectionCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border bg-card/60 p-3 backdrop-blur">
+    <div className="rounded-lg border bg-card/60 p-3 backdrop-blur">
       <p className="mb-2 flex items-center gap-1 text-xs font-semibold uppercase text-muted-foreground">{icon}{title}</p>
       <div className="space-y-1">{children}</div>
     </div>
@@ -358,10 +358,10 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" }) {
-  const c = tone === "ok" ? "text-emerald-600" : tone === "warn" ? "text-orange-600" : "text-foreground";
+  const c = tone === "ok" ? "text-success" : tone === "warn" ? "text-warning" : "text-foreground";
   return (
     <div className="rounded-lg bg-background/60 p-1.5">
-      <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase text-muted-foreground">{label}</p>
       <p className={`text-sm font-bold ${c}`}>{value}</p>
     </div>
   );
@@ -370,11 +370,11 @@ function DeltaChip({ label, delta, suffix, positiveIsGood = true }: { label: str
   const good = positiveIsGood ? delta > 0 : delta < 0;
   const bad = positiveIsGood ? delta < 0 : delta > 0;
   const Icon = delta === 0 ? Minus : good ? TrendingUp : TrendingDown;
-  const color = delta === 0 ? "text-muted-foreground" : good ? "text-emerald-600" : bad ? "text-red-500" : "text-muted-foreground";
+  const color = delta === 0 ? "text-muted-foreground" : good ? "text-success" : bad ? "text-destructive" : "text-muted-foreground";
   const sign = delta > 0 ? "+" : "";
   return (
     <div className="rounded-lg bg-background/60 p-2">
-      <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase text-muted-foreground">{label}</p>
       <p className={`flex items-center justify-center gap-0.5 text-sm font-bold ${color}`}>
         <Icon className="h-3 w-3" />{sign}{delta}{suffix}
       </p>

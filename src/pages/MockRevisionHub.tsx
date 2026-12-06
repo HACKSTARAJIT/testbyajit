@@ -227,27 +227,27 @@ export default function MockRevisionHubPage() {
   if (loading)
     return (
       <div className="space-y-4 animate-fade-in">
-        <Skeleton className="h-32 rounded-3xl" />
-        <Skeleton className="h-96 rounded-3xl" />
+        <Skeleton className="h-32 rounded-lg" />
+        <Skeleton className="h-96 rounded-lg" />
       </div>
     );
 
   const totalActivity = stats.pending + stats.mastered;
 
   return (
-    <div className="space-y-5 animate-fade-in pb-16">
+    <div className="space-y-6 pb-16">
       <Button variant="ghost" size="sm" onClick={() => navigate("/smart-revision")} className="gap-1 -ml-2">
         <ArrowLeft className="h-4 w-4" /> Smart Revision
       </Button>
 
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-700 p-6 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-lg bg-primary/5 p-6 text-foreground shadow-lg">
         <Sparkles className="absolute -right-4 -top-4 h-28 w-28 opacity-15" />
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-sm"><Brain className="h-7 w-7" /></div>
+          <div className="rounded-lg bg-muted/50 p-3 backdrop-blur-sm"><Brain className="h-7 w-7" /></div>
           <div>
-            <h1 className="text-2xl font-bold font-display">🧠 Mock Revision Hub</h1>
-            <p className="text-sm text-white/85">
+            <h1 className="text-2xl font-semibold font-display">🧠 Mock Revision Hub</h1>
+            <p className="text-sm text-foreground">
               Automatically generated revision tests from your Full Mocks & Practice Tests.
             </p>
           </div>
@@ -261,7 +261,7 @@ export default function MockRevisionHubPage() {
       </div>
 
       {totalActivity === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           <BookMarked className="mx-auto h-10 w-10 opacity-60" />
           <p className="mt-3 font-semibold">Nothing to revise yet</p>
           <p className="mt-1 text-sm">
@@ -270,7 +270,7 @@ export default function MockRevisionHubPage() {
         </div>
       ) : (
         <Tabs defaultValue="subjects" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 rounded-2xl">
+          <TabsList className="grid w-full grid-cols-5 rounded-lg">
             <TabsTrigger value="subjects" className="rounded-xl text-[11px] sm:text-sm">📚 Subject</TabsTrigger>
             <TabsTrigger value="chapters" className="rounded-xl text-[11px] sm:text-sm">📖 Chapter</TabsTrigger>
             <TabsTrigger value="topics" className="rounded-xl text-[11px] sm:text-sm">🎯 Topic</TabsTrigger>
@@ -326,27 +326,27 @@ export default function MockRevisionHubPage() {
               const topicChips = [...g.topics.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
               const base = `/revise?scopeTestId=${g.testId}&limit=60`;
               return (
-                <div key={g.testId} className="rounded-2xl border bg-card p-4 space-y-3">
+                <div key={g.testId} className="rounded-lg border bg-card p-4 space-y-3">
                   {/* Header */}
                   <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-fuchsia-500/15 p-2 text-fuchsia-500 shrink-0">
+                    <div className="rounded-xl bg-accent/15 p-2 text-accent shrink-0">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-sm font-bold">{g.title}</p>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {g.test_part && <Badge variant="outline" className="rounded-md px-1.5 py-0 text-[10px]">{g.test_part}</Badge>}
-                        <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[10px]">{g.pending} pending</Badge>
-                        {g.mastered > 0 && <Badge className="rounded-md bg-emerald-500/15 px-1.5 py-0 text-[10px] text-emerald-500">{g.mastered} mastered</Badge>}
-                        {g.critical > 0 && <Badge className="rounded-md bg-red-500/15 px-1.5 py-0 text-[10px] text-red-500">{g.critical} critical</Badge>}
+                        {g.test_part && <Badge variant="outline" className="rounded-md px-1.5 py-0 text-[11px]">{g.test_part}</Badge>}
+                        <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[11px]">{g.pending} pending</Badge>
+                        {g.mastered > 0 && <Badge className="rounded-md bg-success/15 px-1.5 py-0 text-[11px] text-success">{g.mastered} mastered</Badge>}
+                        {g.critical > 0 && <Badge className="rounded-md bg-destructive/15 px-1.5 py-0 text-[11px] text-destructive">{g.critical} critical</Badge>}
                       </div>
                     </div>
                   </div>
 
                   {/* AI Insight */}
                   {g.pending > 0 && (topSubjectName || topChapterName || topTopic) && (
-                    <div className="rounded-xl bg-gradient-to-br from-purple-500/10 to-fuchsia-500/10 p-2.5 text-[11px] leading-snug">
-                      <span className="font-semibold text-purple-600 dark:text-purple-400">🧠 AI Insight · </span>
+                    <div className="rounded-xl bg-primary/5 p-2.5 text-[11px] leading-snug">
+                      <span className="font-semibold text-accent dark:text-accent">🧠 AI Insight · </span>
                       <span className="text-muted-foreground">
                         Wrong <b>{g.wrong}</b> · Skipped <b>{g.skipped}</b> · Guess <b>{g.guess}</b>
                         {topSubjectName && <> · Top Subject <b>{topSubjectName}</b></>}
@@ -358,13 +358,13 @@ export default function MockRevisionHubPage() {
 
                   {/* Quick action buttons */}
                   <div className="grid grid-cols-2 gap-2">
-                    <QuickAction label="❌ Wrong" count={g.wrong} tint="bg-red-500/10 text-red-600 border-red-500/30"
+                    <QuickAction label="❌ Wrong" count={g.wrong} tint="bg-destructive/10 text-destructive border-destructive/30"
                       onClick={() => navigate(`${base}&filter=wrong`)} />
-                    <QuickAction label="⏭ Skipped" count={g.skipped} tint="bg-amber-500/10 text-amber-600 border-amber-500/30"
+                    <QuickAction label="⏭ Skipped" count={g.skipped} tint="bg-warning/10 text-warning border-warning/30"
                       onClick={() => navigate(`${base}&filter=skipped`)} />
-                    <QuickAction label="🧠 Wrong + Skipped" count={g.pending} tint="bg-fuchsia-500/10 text-fuchsia-600 border-fuchsia-500/30"
+                    <QuickAction label="🧠 Wrong + Skipped" count={g.pending} tint="bg-accent/10 text-accent border-accent/30"
                       onClick={() => navigate(base)} />
-                    <QuickAction label="🎯 Guess Wrong" count={g.guess} tint="bg-orange-500/10 text-orange-600 border-orange-500/30"
+                    <QuickAction label="🎯 Guess Wrong" count={g.guess} tint="bg-warning/10 text-warning border-warning/30"
                       onClick={() => navigate(`${base}&filter=guess`)} />
                   </div>
 
@@ -415,7 +415,7 @@ export default function MockRevisionHubPage() {
               const canRevise = params.has("filter");
               const date = new Date(m.created_at).toLocaleDateString();
               return (
-                <div key={m.id} className="rounded-2xl border bg-card p-4 space-y-3">
+                <div key={m.id} className="rounded-lg border bg-card p-4 space-y-3">
                   <button
                     onClick={() => {
                       if (canRevise) navigate(`/revise?${params.toString()}`);
@@ -423,15 +423,15 @@ export default function MockRevisionHubPage() {
                     }}
                     className="btn-ripple flex w-full items-start gap-3 text-left"
                   >
-                    <div className="rounded-xl bg-indigo-500/15 p-2 text-indigo-500 shrink-0"><FileText className="h-5 w-5" /></div>
+                    <div className="rounded-xl bg-primary/15 p-2 text-primary shrink-0"><FileText className="h-5 w-5" /></div>
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-sm font-semibold">{m.title}</p>
                       <p className="truncate text-[11px] text-muted-foreground">📄 Uploaded · {date}{m.report_type ? ` · ${m.report_type}` : ""}</p>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {scope && <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[10px]">Revise · {scope}</Badge>}
-                        {!canRevise && <Badge variant="outline" className="rounded-md px-1.5 py-0 text-[10px]">Open report</Badge>}
+                        {scope && <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[11px]">Revise · {scope}</Badge>}
+                        {!canRevise && <Badge variant="outline" className="rounded-md px-1.5 py-0 text-[11px]">Open report</Badge>}
                         {m.autoTotal > 0 && (
-                          <Badge className="rounded-md bg-fuchsia-500/15 px-1.5 py-0 text-[10px] text-fuchsia-600">
+                          <Badge className="rounded-md bg-accent/15 px-1.5 py-0 text-[11px] text-accent">
                             🔁 {m.autoTotal} auto-questions
                           </Badge>
                         )}
@@ -444,23 +444,23 @@ export default function MockRevisionHubPage() {
                     <div className="grid grid-cols-3 gap-2">
                       <button
                         onClick={() => navigate(`/mock-auto-test/${m.id}`)}
-                        className="btn-ripple rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-600 px-2 py-2 text-[11px] font-semibold text-white shadow-md"
+                        className="btn-ripple rounded-xl bg-primary/5 px-2 py-2 text-[11px] font-semibold text-foreground shadow-md"
                       >
-                        ▶ Auto Test<br /><span className="text-[10px] opacity-90">All {m.autoTotal}</span>
+                        ▶ Auto Test<br /><span className="text-[11px] opacity-90">All {m.autoTotal}</span>
                       </button>
                       <button
                         disabled={m.autoWrong === 0}
                         onClick={() => navigate(`/mock-auto-test/${m.id}?filter=wrong`)}
-                        className="btn-ripple rounded-xl border border-red-500/40 bg-red-500/10 px-2 py-2 text-[11px] font-semibold text-red-600 disabled:opacity-40"
+                        className="btn-ripple rounded-xl border border-destructive/40 bg-destructive/10 px-2 py-2 text-[11px] font-semibold text-destructive disabled:opacity-40"
                       >
-                        ❌ Wrong<br /><span className="text-[10px]">{m.autoWrong}</span>
+                        ❌ Wrong<br /><span className="text-[11px]">{m.autoWrong}</span>
                       </button>
                       <button
                         disabled={m.autoSkipped === 0}
                         onClick={() => navigate(`/mock-auto-test/${m.id}?filter=skipped`)}
-                        className="btn-ripple rounded-xl border border-amber-500/40 bg-amber-500/10 px-2 py-2 text-[11px] font-semibold text-amber-600 disabled:opacity-40"
+                        className="btn-ripple rounded-xl border border-warning/40 bg-warning/10 px-2 py-2 text-[11px] font-semibold text-warning disabled:opacity-40"
                       >
-                        ⏭ Skipped<br /><span className="text-[10px]">{m.autoSkipped}</span>
+                        ⏭ Skipped<br /><span className="text-[11px]">{m.autoSkipped}</span>
                       </button>
                     </div>
                   ) : (
@@ -476,21 +476,21 @@ export default function MockRevisionHubPage() {
           {/* Special Collections */}
           <TabsContent value="special" className="mt-5">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <SpecialCard label="Wrong" count={stats.wrong} grad="bg-gradient-warm" icon={XCircle}
+              <SpecialCard label="Wrong" count={stats.wrong} grad="bg-warning/10" icon={XCircle}
                 onClick={() => navigate("/revise")} />
-              <SpecialCard label="Skipped" count={stats.skipped} grad="bg-gradient-exam" icon={SkipForward}
+              <SpecialCard label="Skipped" count={stats.skipped} grad="bg-info/10" icon={SkipForward}
                 onClick={() => navigate("/revise?filter=skipped")} />
-              <SpecialCard label="Guess Wrong" count={stats.guess} grad="bg-gradient-royal" icon={Dice5}
+              <SpecialCard label="Guess Wrong" count={stats.guess} grad="bg-card" icon={Dice5}
                 onClick={() => navigate("/revise?filter=guess")} />
-              <SpecialCard label="Repeated Wrong" count={stats.repeated} grad="bg-gradient-practice" icon={Repeat}
+              <SpecialCard label="Repeated Wrong" count={stats.repeated} grad="bg-success/10" icon={Repeat}
                 onClick={() => navigate("/revise?filter=repeated")} />
-              <SpecialCard label="Never Solved" count={stats.neverCorrect} grad="bg-gradient-emerald" icon={TrendingDown}
+              <SpecialCard label="Never Solved" count={stats.neverCorrect} grad="bg-success/10" icon={TrendingDown}
                 onClick={() => navigate("/revise?filter=never-correct")} />
-              <SpecialCard label="Critical" count={stats.critical} grad="bg-gradient-to-br from-red-600 to-orange-500" icon={ShieldAlert}
+              <SpecialCard label="Critical" count={stats.critical} grad="bg-primary/5" icon={ShieldAlert}
                 onClick={() => navigate("/revise?filter=critical")} />
-              <SpecialCard label="High Priority" count={stats.high} grad="bg-gradient-to-br from-rose-500 to-pink-500" icon={Flame}
+              <SpecialCard label="High Priority" count={stats.high} grad="bg-primary/5" icon={Flame}
                 onClick={() => navigate("/revise?filter=high")} />
-              <SpecialCard label="Mastered" count={stats.mastered} grad="bg-gradient-to-br from-emerald-500 to-teal-500" icon={Trophy}
+              <SpecialCard label="Mastered" count={stats.mastered} grad="bg-primary/5" icon={Trophy}
                 onClick={() => navigate("/smart-revision")} />
             </div>
 
@@ -498,13 +498,13 @@ export default function MockRevisionHubPage() {
             <button
               onClick={() => navigate("/revise?mode2=final&limit=60")}
               disabled={stats.critical + stats.repeated + stats.neverCorrect === 0}
-              className="btn-ripple mt-5 w-full overflow-hidden rounded-3xl bg-gradient-to-br from-purple-700 via-fuchsia-600 to-red-500 p-5 text-left text-white shadow-lg disabled:opacity-50"
+              className="btn-ripple mt-5 w-full overflow-hidden rounded-lg bg-primary/5 p-5 text-left text-foreground shadow-lg disabled:opacity-50"
             >
               <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-white/20 p-3"><Brain className="h-6 w-6" /></div>
+                <div className="rounded-lg bg-muted/50 p-3"><Brain className="h-6 w-6" /></div>
                 <div className="flex-1">
                   <p className="text-lg font-bold">🎯 Final Exam Revision</p>
-                  <p className="text-xs text-white/85">Critical · repeated · never-solved — auto compiled.</p>
+                  <p className="text-xs text-foreground">Critical · repeated · never-solved — auto compiled.</p>
                 </div>
                 <ChevronRight className="h-5 w-5" />
               </div>
@@ -569,9 +569,9 @@ function group(
 
 function MiniStat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl bg-white/15 py-2 backdrop-blur-sm">
+    <div className="rounded-xl bg-muted/50 py-2 backdrop-blur-sm">
       <p className="text-lg font-bold leading-none">{value}</p>
-      <p className="mt-1 text-[10px] uppercase tracking-wide text-white/80">{label}</p>
+      <p className="mt-1 text-[11px] text-foreground">{label}</p>
     </div>
   );
 }
@@ -585,7 +585,7 @@ function BucketCard({
     <button
       onClick={onOpen}
       disabled={b.pending === 0}
-      className="btn-ripple flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition hover:bg-accent/40 disabled:opacity-60"
+      className="btn-ripple flex w-full items-center gap-3 rounded-lg border bg-card p-4 text-left transition hover:bg-accent/40 disabled:opacity-60"
     >
       <div className="rounded-xl bg-primary/15 p-2 text-primary"><Icon className="h-5 w-5" /></div>
       <div className="flex-1 min-w-0">
@@ -594,12 +594,12 @@ function BucketCard({
           <p className="truncate text-[11px] text-muted-foreground">{subtitle ?? b.hindi}</p>
         )}
         <div className="mt-1 flex flex-wrap gap-1">
-          {b.pending > 0 && <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[10px]">{b.pending} pending</Badge>}
-          {b.mastered > 0 && <Badge className="rounded-md bg-emerald-500/15 px-1.5 py-0 text-[10px] text-emerald-500">{b.mastered} mastered</Badge>}
-          {b.critical > 0 && <Badge className="rounded-md bg-red-500/15 px-1.5 py-0 text-[10px] text-red-500">{b.critical} critical</Badge>}
-          {b.repeated > 0 && <Badge className="rounded-md bg-rose-500/15 px-1.5 py-0 text-[10px] text-rose-500">{b.repeated} repeated</Badge>}
-          {b.skipped > 0 && <Badge className="rounded-md bg-amber-500/15 px-1.5 py-0 text-[10px] text-amber-600">{b.skipped} skipped</Badge>}
-          {b.guess > 0 && <Badge className="rounded-md bg-orange-500/15 px-1.5 py-0 text-[10px] text-orange-500">{b.guess} guess</Badge>}
+          {b.pending > 0 && <Badge variant="secondary" className="rounded-md px-1.5 py-0 text-[11px]">{b.pending} pending</Badge>}
+          {b.mastered > 0 && <Badge className="rounded-md bg-success/15 px-1.5 py-0 text-[11px] text-success">{b.mastered} mastered</Badge>}
+          {b.critical > 0 && <Badge className="rounded-md bg-destructive/15 px-1.5 py-0 text-[11px] text-destructive">{b.critical} critical</Badge>}
+          {b.repeated > 0 && <Badge className="rounded-md bg-destructive/15 px-1.5 py-0 text-[11px] text-destructive">{b.repeated} repeated</Badge>}
+          {b.skipped > 0 && <Badge className="rounded-md bg-warning/15 px-1.5 py-0 text-[11px] text-warning">{b.skipped} skipped</Badge>}
+          {b.guess > 0 && <Badge className="rounded-md bg-warning/15 px-1.5 py-0 text-[11px] text-warning">{b.guess} guess</Badge>}
         </div>
       </div>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -614,10 +614,10 @@ function SpecialCard({ label, count, grad, icon: Icon, onClick }: {
     <button
       onClick={onClick}
       disabled={count === 0}
-      className={`btn-ripple rounded-2xl ${grad} p-3 text-left text-white shadow-md disabled:opacity-40`}
+      className={`btn-ripple rounded-lg ${grad} p-3 text-left text-foreground shadow-md disabled:opacity-40`}
     >
       <Icon className="h-5 w-5" />
-      <p className="mt-1 text-2xl font-bold leading-none">{count}</p>
+      <p className="mt-1 text-2xl font-semibold leading-none">{count}</p>
       <p className="mt-1 text-[11px] font-medium">{label}</p>
     </button>
   );
@@ -625,7 +625,7 @@ function SpecialCard({ label, count, grad, icon: Icon, onClick }: {
 
 function EmptySection({ icon: Icon, text }: { icon: any; text: string }) {
   return (
-    <div className="glass-card rounded-2xl p-8 text-center text-sm text-muted-foreground">
+    <div className="glass-card rounded-lg p-8 text-center text-sm text-muted-foreground">
       <Icon className="mx-auto h-8 w-8 opacity-60" />
       <p className="mt-2">{text}</p>
     </div>
@@ -659,7 +659,7 @@ function ChipRow({ icon, label, items }: {
 }) {
   return (
     <div>
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{icon} {label} Wise</p>
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{icon} {label} Wise</p>
       <div className="flex flex-wrap gap-1.5">
         {items.map((it, i) => (
           <button

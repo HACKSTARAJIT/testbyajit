@@ -39,9 +39,9 @@ type WQ = {
 };
 
 const PRIORITY_META: Record<string, { label: string; dot: string; rank: number }> = {
-  high: { label: "🔴 High", dot: "bg-red-500", rank: 0 },
-  medium: { label: "🟠 Medium", dot: "bg-orange-500", rank: 1 },
-  low: { label: "🟢 Low", dot: "bg-green-500", rank: 2 },
+  high: { label: "🔴 High", dot: "bg-destructive", rank: 0 },
+  medium: { label: "🟠 Medium", dot: "bg-warning", rank: 1 },
+  low: { label: "🟢 Low", dot: "bg-success", rank: 2 },
 };
 
 export default function WrongQuestions() {
@@ -171,7 +171,7 @@ export default function WrongQuestions() {
           {r.subjects?.name && <Badge variant="secondary">{r.subjects.name}</Badge>}
           {r.tests?.title && <Badge variant="secondary">{r.tests.title}</Badge>}
           {r.status === "revised" && <Badge>Revised</Badge>}
-          {r.status === "mastered" && <Badge className="bg-green-600">Mastered</Badge>}
+          {r.status === "mastered" && <Badge className="bg-success">Mastered</Badge>}
           <Badge variant="outline">Mastery {Math.min(r.mastery_score ?? 0, 2)}/2</Badge>
           {(() => {
             const any = r as any;
@@ -222,7 +222,7 @@ export default function WrongQuestions() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <BookMarked className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Wrong Questions Notebook</h1>
+        <h1 className="text-2xl font-semibold">Wrong Questions Notebook</h1>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -327,7 +327,7 @@ export default function WrongQuestions() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border p-3 text-center">
-      <p className="text-2xl font-bold leading-none">{value}</p>
+      <p className="text-2xl font-semibold leading-none">{value}</p>
       <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );

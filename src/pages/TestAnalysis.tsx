@@ -94,7 +94,7 @@ export default function TestAnalysis() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <BarChart3 className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Test Score & Analysis</h1>
+        <h1 className="text-2xl font-semibold">Test Score & Analysis</h1>
       </div>
 
       {rows.length === 0 ? (
@@ -162,7 +162,7 @@ export default function TestAnalysis() {
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="font-medium">{Number(r.marks_obtained)} Marks</span>
-                    <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary sm:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary sm:inline-flex">
                       <Sparkles className="h-3 w-3" /> AI Analysis
                     </span>
                     <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -180,7 +180,7 @@ export default function TestAnalysis() {
 function Metric({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border p-3 text-center">
-      <p className="text-2xl font-bold leading-none">{value}</p>
+      <p className="text-2xl font-semibold leading-none">{value}</p>
       <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
     </div>
   );

@@ -38,7 +38,7 @@ export default function Revision() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Star className="h-6 w-6 text-secondary" />
-        <h1 className="text-2xl font-bold">Revision List / रिवीजन</h1>
+        <h1 className="text-2xl font-semibold">Revision List / रिवीजन</h1>
       </div>
 
       {items.length === 0 ? (

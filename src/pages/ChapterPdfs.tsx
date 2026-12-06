@@ -39,12 +39,12 @@ export default function ChapterPdfs() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate(`/subjects/${id}/chapter/${chapterId}`)}>
         <ArrowLeft className="mr-1 h-4 w-4" /> {chapterName}
       </Button>
 
-      <h1 className="text-2xl font-bold">PDFs</h1>
+      <h1 className="text-2xl font-semibold">PDFs</h1>
 
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div>
@@ -59,8 +59,8 @@ export default function ChapterPdfs() {
             <Card key={p.id}>
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-warm">
-                    <FileText className="h-5 w-5 text-white" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning/10">
+                    <FileText className="h-5 w-5 text-foreground" />
                   </div>
                   <h3 className="truncate font-semibold">{p.title}</h3>
                 </div>

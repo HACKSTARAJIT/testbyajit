@@ -61,8 +61,8 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
   return (
     <div className="grid gap-4">
       {/* Monthly summary */}
-      <Card className="border-border/60 bg-card/60 backdrop-blur">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+      <Card className="border-border bg-card">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
           <CardTitle className="text-base">Monthly Summary</CardTitle>
           <Select value={month} onValueChange={setMonth}>
             <SelectTrigger className="h-9 w-[150px]"><SelectValue /></SelectTrigger>
@@ -100,7 +100,7 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
       </Card>
 
       {/* Subject analysis */}
-      <Card className="border-border/60 bg-card/60 backdrop-blur">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Subject Analysis</CardTitle>
         </CardHeader>
@@ -137,8 +137,8 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
               {filteredSubjects.map((s) => {
                 const pct = filteredTotal ? Math.round((s.seconds / filteredTotal) * 100) : 0;
                 return (
-                  <div key={s.key} className="rounded-lg border bg-background/40 p-3">
-                    <div className="flex items-center justify-between text-sm">
+                  <div key={s.key} className="border-b border-border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                       <span className="font-medium">{s.name}</span>
                       <span>{formatDuration(s.seconds)}</span>
                     </div>
@@ -156,7 +156,7 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
 
       {/* Monthly trend */}
       {monthChart.length > 1 && (
-        <Card className="border-border/60 bg-card/60 backdrop-blur">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3"><CardTitle className="text-base">Monthly Trend</CardTitle></CardHeader>
           <CardContent>
             <div className="h-48 w-full">
@@ -176,7 +176,7 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
 
       {/* Subject × Month matrix */}
       {matrix.rows.length > 0 && (
-        <Card className="border-border/60 bg-card/60 backdrop-blur">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3"><CardTitle className="text-base">Subject × Month</CardTitle></CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-left text-xs">
@@ -212,7 +212,7 @@ export default function StudyAnalytics({ entries }: { entries: StudyEntry[] }) {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl border bg-background/40 p-3">
+    <div className="border-t border-border p-3">
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-sm font-semibold">{value}</p>
       {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}

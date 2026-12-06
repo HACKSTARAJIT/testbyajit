@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFile, BUCKET } from "@/lib/storage";
@@ -47,19 +48,10 @@ export default function Admin() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage subjects, chapters, study material & tests.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/admin/analytics" className="flex-1 sm:flex-none"><Button variant="outline" className="w-full"><BarChart3 className="mr-2 h-4 w-4" />Test Analytics</Button></Link>
-          <Link to="/admin/intelligence" className="flex-1 sm:flex-none"><Button className="w-full bg-gradient-to-r from-primary to-secondary"><Sparkles className="mr-2 h-4 w-4" />Intelligence Center</Button></Link>
-        </div>
-      </div>
+      <PageHeader eyebrow="Administration" title="Admin Dashboard" description="Subjects, chapters, study material and tests." actions={<><Button variant="outline" asChild><Link to="/admin/analytics"><BarChart3 className="h-4 w-4" />Test Analytics</Link></Button><Button asChild><Link to="/admin/intelligence"><Sparkles className="h-4 w-4" />Intelligence Center</Link></Button></>} />
 
       <Tabs defaultValue="subjects">
-        <TabsList className="flex flex-wrap h-auto">
+        <TabsList className="flex w-full flex-nowrap">
           <TabsTrigger value="subjects"><BookOpen className="mr-1 h-4 w-4" /> Subjects</TabsTrigger>
           <TabsTrigger value="chapters"><Layers className="mr-1 h-4 w-4" /> Chapters</TabsTrigger>
           <TabsTrigger value="pdfs"><FileText className="mr-1 h-4 w-4" /> PDFs</TabsTrigger>
@@ -90,12 +82,12 @@ export default function Admin() {
 
 function Row({ title, sub, onDelete, children }: any) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
       <div className="min-w-0">
         <p className="truncate font-medium">{title}</p>
         {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {children}
         <Button size="icon" variant="ghost" onClick={onDelete} aria-label="Delete"><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>

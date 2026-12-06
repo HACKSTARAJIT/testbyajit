@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { z } from "zod";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, APP_LOGO, APP_LOGO_ALT } from "@/lib/brand";
 
 const schema = z.object({
   email: z.string().trim().email("Valid email required").max(255),
@@ -80,13 +80,11 @@ export default function Auth() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-gradient-hero p-4">
-      <Card className="w-full max-w-md shadow-lg animate-scale-in">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-hero">
-            <GraduationCap className="h-7 w-7 text-primary-foreground" />
-          </div>
-          <CardTitle className="text-2xl font-display">{APP_NAME}</CardTitle>
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
+      <Card className="w-full max-w-md border-border bg-card shadow-lg animate-scale-in">
+        <CardHeader className="pb-5 text-center">
+          <img src={APP_LOGO} alt={APP_LOGO_ALT} className="mx-auto mb-4 h-14 w-14 rounded-lg" />
+          <CardTitle className="text-xl font-semibold font-display">{APP_NAME}</CardTitle>
           <CardDescription>Learn • Practice • Analyze • Succeed</CardDescription>
         </CardHeader>
         <CardContent>
@@ -137,10 +135,11 @@ export default function Auth() {
 function Field({ label, value, onChange, type = "text", placeholder }: {
   label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <Input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
   );
 }

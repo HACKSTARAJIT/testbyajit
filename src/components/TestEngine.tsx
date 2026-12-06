@@ -495,11 +495,11 @@ export function TestEngine({
 
 
         {guessStats.total > 0 && (
-          <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-card to-primary/5 p-5 shadow-md">
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-5 shadow-md">
             <div className="mb-3 flex items-center gap-2">
               <Dice5 className="h-5 w-5 text-primary" />
               <h3 className="font-semibold">Guess Intelligence</h3>
-              <Badge variant="secondary" className="ml-auto text-[10px]">AI Analysis</Badge>
+              <Badge variant="secondary" className="ml-auto text-[11px]">AI Analysis</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <MiniStat label="Guessed" value={guessStats.total} />
@@ -520,7 +520,7 @@ export function TestEngine({
 
         {userId && attemptId.current && (
           <Link to={`/analysis/${attemptId.current}`} className="block">
-            <Button className="btn-ripple w-full bg-gradient-hero text-white shadow-lg">
+            <Button className="btn-ripple w-full bg-primary text-primary-foreground shadow-lg">
               <Sparkles className="mr-1 h-4 w-4" /> AJIT AI Mistake Analysis
             </Button>
           </Link>
@@ -532,7 +532,7 @@ export function TestEngine({
           </Button>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button className="btn-ripple flex-1 bg-gradient-royal text-white" onClick={() => retry(false)}>
+          <Button className="btn-ripple flex-1 bg-card text-foreground" onClick={() => retry(false)}>
             <RotateCcw className="mr-1 h-4 w-4" /> 🔄 Reattempt Test
           </Button>
           {result.incorrect + result.skipped > 0 && (
@@ -562,9 +562,9 @@ export function TestEngine({
               actions={
                 <div className="flex items-center gap-1">
                   {guesses[item.id] && (
-                    <Badge variant="secondary" className="gap-1 text-[10px]"><Dice5 className="h-3 w-3" /> Guess</Badge>
+                    <Badge variant="secondary" className="gap-1 text-[11px]"><Dice5 className="h-3 w-3" /> Guess</Badge>
                   )}
-                  {!chosen && <Badge variant="outline" className="text-[10px]">Skipped</Badge>}
+                  {!chosen && <Badge variant="outline" className="text-[11px]">Skipped</Badge>}
                 </div>
               }
             >
@@ -736,7 +736,7 @@ export function TestEngine({
         }
       >
         {solution && result && (
-          <section className="rounded-2xl border border-primary/25 bg-card/70 p-4" data-testid="solution-attempt-summary">
+          <section className="rounded-lg border border-primary/25 bg-card/70 p-4" data-testid="solution-attempt-summary">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">
@@ -792,7 +792,7 @@ export function TestEngine({
           meta={[test.subjectName, test.test_part]}
           question={q.question_text}
           actions={solution ? (
-            <Badge variant="secondary" className="text-[10px]">📖 Solution Mode</Badge>
+            <Badge variant="secondary" className="text-[11px]">📖 Solution Mode</Badge>
           ) :
             <div className="flex flex-wrap items-center justify-end gap-1">
               <button
@@ -805,7 +805,7 @@ export function TestEngine({
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                   guessArmed[q.id]
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-white/10 bg-white/5 text-muted-foreground hover:border-primary/50",
+                    : "border-border bg-muted/30 text-muted-foreground hover:border-primary/50",
                 )}
               >
                 <Dice5 className="h-3.5 w-3.5" /> Guess {guessArmed[q.id] ? "ON" : "OFF"}
@@ -817,11 +817,11 @@ export function TestEngine({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
                   marked[q.id] === "review"
-                    ? "text-amber-400"
+                    ? "text-warning"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Star className={cn("h-4 w-4", marked[q.id] === "review" && "fill-amber-400")} />
+                <Star className={cn("h-4 w-4", marked[q.id] === "review" && "fill-warning")} />
                 Mark for Review
               </button>
             </div>
@@ -829,7 +829,7 @@ export function TestEngine({
 
         >
           {marked[q.id] && (
-            <p className="text-[11px] font-semibold text-amber-400">
+            <p className="text-[11px] font-semibold text-warning">
               {marked[q.id] === "review" ? "🚩 Marked for Review" : "❓ Marked as Doubt"}
             </p>
           )}
@@ -988,7 +988,7 @@ function MiniStat({ label, value, tone }: { label: string; value: any; tone?: "s
       !tone && "border-border bg-muted/40",
     )}>
       <p className="text-base font-bold leading-none">{value}</p>
-      <p className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
     </div>
   );
 }

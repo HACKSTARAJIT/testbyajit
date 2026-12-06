@@ -26,35 +26,35 @@ export default function AppTestMistakesSubject() {
   }, [user, subjectId]);
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/app-test-mistakes")}>
         <ArrowLeft className="mr-1 h-4 w-4" /> App Test Mistakes
       </Button>
 
-      <div className="rounded-3xl bg-gradient-royal p-6 text-white shadow-lg">
+      <div className="rounded-lg border-b border-border bg-transparent py-6 text-foreground">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-white/20 p-3"><BookOpen className="h-6 w-6" /></div>
+          <div className="rounded-lg bg-muted/50 p-3"><BookOpen className="h-6 w-6" /></div>
           <div>
-            <h1 className="font-display text-2xl font-bold">{subjectName}</h1>
-            <p className="text-sm text-white/85">Chapters with active mistakes</p>
+            <h1 className="font-display text-2xl font-semibold">{subjectName}</h1>
+            <p className="text-sm text-foreground">Chapters with active mistakes</p>
           </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-lg" />)}</div>
       ) : chapters.length === 0 ? (
-        <div className="glass-card rounded-3xl p-10 text-center text-muted-foreground">
+        <div className="glass-card rounded-lg p-10 text-center text-muted-foreground">
           <FolderOpen className="mx-auto h-10 w-10" />
           <p className="mt-3 font-semibold">कोई active chapter नहीं</p>
           <p className="mt-1 text-sm">इस subject की सारी mistakes mastered हो चुकी हैं। 🎉</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {chapters.map((c) => (
             <Link key={c.chapter_id} to={`/app-test-mistakes/subject/${subjectId}/chapter/${c.chapter_id}`}>
-              <div className="btn-ripple glass-card flex items-center gap-4 rounded-2xl p-4 transition-transform hover:scale-[1.01]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground">
+              <div className="btn-ripple glass-card flex h-full items-center gap-4 rounded-lg p-4 transition-transform hover:border-primary/40">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">

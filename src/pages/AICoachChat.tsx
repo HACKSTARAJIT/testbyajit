@@ -125,10 +125,10 @@ export default function AICoachChat() {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col md:flex-row max-w-6xl mx-auto">
+    <div className="h-[calc(100dvh-14rem)] min-h-[480px] min-w-0 flex flex-col overflow-hidden rounded-lg border border-border bg-card md:h-[calc(100dvh-10rem)] md:flex-row max-w-6xl mx-auto">
       {/* Sidebar */}
-      <aside className="md:w-72 shrink-0 md:border-r border-white/10 md:h-full flex flex-col">
-        <div className="p-3 flex items-center gap-2 border-b border-white/10">
+      <aside className="max-h-40 md:max-h-none md:w-64 shrink-0 md:border-r border-border md:h-full flex flex-col">
+        <div className="p-3 flex items-center gap-2 border-b border-border">
           <Button variant="ghost" size="icon" onClick={() => navigate("/ai-coach")} aria-label="Back to AI Coach"><ArrowLeft className="w-4 h-4" /></Button>
           <div className="font-semibold text-sm flex-1">Chats</div>
           <Button size="sm" onClick={newChat}><Plus className="w-4 h-4 mr-1" />New</Button>
@@ -141,7 +141,7 @@ export default function AICoachChat() {
           {threads.map((t) => (
             <div key={t.id}
               className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 cursor-pointer border ${
-                t.id === threadId ? "bg-white/10 border-white/20" : "border-transparent hover:bg-white/5"
+                t.id === threadId ? "bg-muted/50 border-border" : "border-transparent hover:bg-muted/50"
               }`}
               onClick={() => navigate(`/ai-coach/chat/${t.id}`)}
             >
@@ -149,7 +149,7 @@ export default function AICoachChat() {
               <span className="text-sm truncate flex-1">{t.title || "New chat"}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); deleteThread(t.id); }}
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-400"
+                className="opacity-70 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
                 aria-label="Delete chat"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -160,8 +160,8 @@ export default function AICoachChat() {
       </aside>
 
       {/* Chat area */}
-      <section className="flex-1 flex flex-col min-h-0">
-        <div className="p-3 border-b border-white/10 flex items-center gap-2">
+      <section className="min-w-0 flex-1 flex flex-col min-h-0">
+        <div className="p-3 border-b border-border flex items-center gap-2">
           <Brain className="w-5 h-5 text-primary" />
           <div>
             <div className="font-semibold text-sm">{activeThread?.title || "AJIT AI"}</div>
@@ -182,7 +182,7 @@ export default function AICoachChat() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="text-sm text-left rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 px-3 py-2"
+                    className="text-sm text-left rounded-lg border border-border bg-muted/30 hover:bg-muted/50 px-3 py-2"
                   >{s}</button>
                 ))}
               </div>
@@ -192,13 +192,13 @@ export default function AICoachChat() {
           {messages.map((m) => (
             <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               {m.role === "user" ? (
-                <div className="max-w-[85%] rounded-2xl px-4 py-2.5 bg-primary text-primary-foreground text-sm whitespace-pre-wrap">
+                <div className="max-w-[85%] rounded-lg px-4 py-2.5 bg-primary text-primary-foreground text-sm whitespace-pre-wrap">
                   {m.content}
                 </div>
               ) : (
-                <div className="max-w-[85%] text-sm leading-relaxed">
+                <div className="max-w-[95%] min-w-0 break-words text-sm leading-relaxed">
                   <div className="text-[11px] text-primary/80 mb-1 flex items-center gap-1"><Brain className="w-3 h-3" /> AI Coach</div>
-                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-2 prose-ul:my-2 prose-strong:text-foreground">
+                  <div className="prose dark:prose-invert prose-sm max-w-none prose-p:my-2 prose-ul:my-2 prose-strong:text-foreground">
                     <ReactMarkdown>{m.content}</ReactMarkdown>
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export default function AICoachChat() {
         </div>
 
         {/* Composer */}
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-border p-3">
           <div className="flex gap-2 items-end">
             <Textarea
               ref={inputRef}
@@ -228,14 +228,14 @@ export default function AICoachChat() {
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
               }}
               placeholder="Ask your Coach…"
-              className="min-h-[44px] max-h-40 resize-none bg-white/5 border-white/10"
+              className="min-h-[44px] max-h-40 resize-none bg-muted/50 border-border"
               disabled={sending || !threadId}
             />
             <Button onClick={() => send()} disabled={sending || !input.trim() || !threadId} size="icon" className="h-11 w-11 shrink-0" aria-label="Send message">
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1.5">
+          <p className="text-[11px] text-muted-foreground mt-1.5">
             AJIT AI केवल आपकी PRACTICE WITH AJIT data पर आधारित है — Selection guarantee नहीं देता।
           </p>
         </div>
