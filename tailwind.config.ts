@@ -14,6 +14,7 @@ export default {
     },
     extend: {
       colors: {
+        premium: "hsl(var(--premium))",
         info: { DEFAULT: "hsl(var(--info))", foreground: "hsl(var(--info-foreground))" },
         featured: { DEFAULT: "hsl(var(--featured))", foreground: "hsl(var(--featured-foreground))", muted: "hsl(var(--featured-muted))" },
         surface: { DEFAULT: "hsl(var(--surface))", elevated: "hsl(var(--surface-elevated))" },

@@ -68,7 +68,7 @@ export function TestAttemptHistory({
                 onClick={() => onViewSolution(attempt)}
                 aria-label={`View Solution for Attempt ${attempt.attemptNumber}`}
               >
-                <BookOpen className="mr-2 h-4 w-4" /> 📖 View Solution
+                <BookOpen className="h-4 w-4" /> View Solution
               </Button>
             </article>
           );

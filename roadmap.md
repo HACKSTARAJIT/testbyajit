@@ -1,5 +1,8 @@
 
 ## Current tasks
+- [ ] Apply updated Midnight Indigo/Porcelain palette and accessibility refinements
+- [ ] Complete professional CBT palette, timer, result and solution presentation refinements
+- [ ] Verify updated screens across all requested widths, real test modes and read-only history
 - [ ] Audit all accessible routes and existing shared UI for the complete visual transformation
 - [ ] Establish consistent light/dark tokens, typography, shared controls and accessible states
 - [ ] Redesign desktop sidebar, tablet drawer and mobile bottom navigation without changing routes

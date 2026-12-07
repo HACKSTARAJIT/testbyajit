@@ -34,13 +34,7 @@ interface Counts { chapters: number; pdfs: number; tests: number }
 
 const isNew = (iso: string) => Date.now() - new Date(iso).getTime() < 7 * 864e5;
 
-const CARD_THEMES = [
-  { icon: "bg-primary/10 text-primary", bar: "bg-primary" },
-  { icon: "bg-info/10 text-info", bar: "bg-info" },
-  { icon: "bg-success/10 text-success", bar: "bg-success" },
-  { icon: "bg-warning/10 text-warning", bar: "bg-warning" },
-  { icon: "bg-accent/10 text-accent", bar: "bg-accent" },
-];
+const SUBJECT_THEME = { icon: "bg-primary/10 text-primary", bar: "bg-primary" };
 
 export default function Dashboard() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -185,7 +179,7 @@ export default function Dashboard() {
             {filtered.map((s, i) => {
               const c = counts[s.id] ?? { chapters: 0, pdfs: 0, tests: 0 };
               const st = subjectStats[s.id] ?? { completionPct: 0, lastOpened: undefined as string | undefined };
-              const t = CARD_THEMES[i % CARD_THEMES.length];
+              const t = SUBJECT_THEME;
               return (
                 <Link key={s.id} to={`/subjects/${s.id}`} className="group block h-full">
                   <Card className="relative h-full overflow-hidden border-border bg-card transition-all duration-200 hover:border-primary/40 hover:shadow-md">
