@@ -23,7 +23,8 @@ describe("Solution Mode navigation", () => {
       resume={{ attemptId: "preview", current_index: 3, marked: {}, answers: { q1: "A", q2: "B", q3: "A", q4: "B" } }}
     /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Submit Test" }));
-    fireEvent.click(await screen.findByRole("button", { name: "📖 View Solution" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Submit Test" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View Solution" }));
     fireEvent.click(screen.getByRole("button", { name: "Wrong 2" }));
     expect(screen.getByText("1 of 2 Wrong Questions · Original Question: 2")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

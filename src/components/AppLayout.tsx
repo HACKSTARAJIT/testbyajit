@@ -21,12 +21,17 @@ const navGroups = [
     { to: "/mock-mistakes", label: "Mock Mistakes", icon: NotebookPen },
     { to: "/app-test-mistakes", label: "App Test Mistakes", icon: CircleAlert },
     { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
+    { to: "/mock-revision-hub", label: "Mock Revision Hub", icon: Brain },
+    { to: "/revision-dashboard", label: "Revision Overview", icon: ListChecks },
+    { to: "/wrong-questions", label: "Wrong Questions", icon: NotebookPen },
+    { to: "/analysis", label: "Test Analysis", icon: BarChart3 },
     { to: "/performance", label: "Performance", icon: BarChart3 },
     { to: "/ai-coach", label: "AI Coach", icon: Sparkles },
   ] },
   { label: "Preparation", items: [
     { to: "/study-time", label: "Study Time", icon: Timer },
     { to: "/my-tasks", label: "My Tasks", icon: ListChecks },
+    { to: "/accountability", label: "Daily Review", icon: ClipboardList },
     { to: "/cgl-tier2-command-center", label: "CGL Tier-2 Center", icon: Target },
     { to: "/external-mock-tracker", label: "External Mocks", icon: BarChart3 },
     { to: "/smart-revision-scheduler", label: "Revision Scheduler", icon: Brain },
@@ -124,7 +129,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <Link to="/profile" onClick={() => setDrawerOpen(false)} className="mt-6 flex min-h-11 items-center gap-3 border-t border-sidebar-border px-3 pt-3"><User className="h-4 w-4" />Profile</Link>
               </SheetContent>
             </Sheet>
-            <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex"><span>Workspace</span><ChevronRight className="h-3 w-3" /></div>
+            <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex"><Link to="/dashboard" className="hover:text-primary">Workspace</Link><ChevronRight className="h-3 w-3" /></div>
             <span className="truncate text-sm font-semibold">{title}</span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -138,8 +143,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {!isTestExperience && <footer data-app-chrome className="mx-4 mb-24 flex flex-wrap items-center justify-between gap-3 border-t border-border py-5 text-[11px] text-muted-foreground sm:mx-6 md:mb-0 lg:mx-8"><span>© {new Date().getFullYear()} {APP_NAME}</span><Link to="/about" className="hover:text-primary">Learn · Practice · Analyze · Succeed</Link></footer>}
     </div>
     {!isTestExperience && <nav data-app-chrome aria-label="Mobile navigation" className="mobile-app-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur-lg md:hidden">
-      {mobileItems.map(({ to, label, icon: Icon }) => <Link key={to} to={to} aria-current={activeFor(to) ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-center text-[9px] font-medium", activeFor(to) ? "text-primary" : "text-muted-foreground")}><Icon className="h-5 w-5" /><span>{label === "App Test Mistakes" ? "Test Mistakes" : label}</span></Link>)}
-      <Button variant="ghost" className="flex h-16 flex-col gap-1 rounded-none px-1 text-[9px]" onClick={() => setDrawerOpen(true)} aria-label="More modules"><MoreHorizontal className="h-5 w-5" /><span>More</span></Button>
+      {mobileItems.map(({ to, label, icon: Icon }) => <Link key={to} to={to} aria-current={activeFor(to) ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-center text-[10px] font-medium", activeFor(to) ? "text-primary" : "text-muted-foreground")}><Icon className="h-5 w-5" /><span>{label === "App Test Mistakes" ? "Test Mistakes" : label}</span></Link>)}
+      <Button variant="ghost" className="flex h-16 flex-col gap-1 rounded-none px-1 text-[10px]" onClick={() => setDrawerOpen(true)} aria-label="More modules"><MoreHorizontal className="h-5 w-5" /><span>More</span></Button>
     </nav>}
   </div>;
 }

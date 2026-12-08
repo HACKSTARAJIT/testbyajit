@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,19 +44,19 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">मेरी प्रोफ़ाइल / My Profile</h1>
+      <PageHeader eyebrow="Your account" title="My Profile / मेरी प्रोफ़ाइल" />
 
       <Card>
         <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
           <Avatar className="h-16 w-16">
-            <AvatarFallback className="bg-gradient-hero text-lg text-primary-foreground">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-primary/10 text-lg text-primary">{initials}</AvatarFallback>
           </Avatar>
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
               <p className="font-semibold">{name || "Student"}</p>
               <Badge variant={isAdmin ? "default" : "secondary"}>{isAdmin ? "Admin" : "Student"}</Badge>
             </div>
-            <p className="text-sm text-muted-foreground">{user?.email}</p>
+            <p className="break-all text-sm text-muted-foreground">{user?.email}</p>
 
           </div>
         </CardContent>
@@ -65,8 +66,8 @@ export default function Profile() {
         <CardHeader><CardTitle className="text-lg">Edit Name / नाम बदलें</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1.5">
-            <Label>Display Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+            <Label htmlFor="profile-name">Display Name</Label>
+            <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
           </div>
           <Button onClick={saveName} disabled={saving}><Save className="mr-1 h-4 w-4" /> Save</Button>
         </CardContent>

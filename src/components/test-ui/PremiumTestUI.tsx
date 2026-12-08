@@ -23,27 +23,13 @@ import {
 export function CircularTimer({
   secondsLeft, totalSeconds, size = 56, label,
 }: { secondsLeft: number; totalSeconds: number; size?: number; label?: string }) {
-  const r = (size - 8) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = totalSeconds > 0 ? Math.max(0, Math.min(1, secondsLeft / totalSeconds)) : 0;
   const danger = secondsLeft <= 60;
   const mm = String(Math.floor(Math.max(secondsLeft, 0) / 60)).padStart(2, "0");
   const ss = String(Math.max(secondsLeft, 0) % 60).padStart(2, "0");
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={label ?? "Time remaining"}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={4} className="fill-none stroke-border" />
-        <circle
-          cx={size / 2} cy={size / 2} r={r} strokeWidth={4} strokeLinecap="round"
-          className={cn("fill-none transition-[stroke-dashoffset] duration-1000 ease-linear",
-            danger ? "stroke-destructive" : "stroke-primary")}
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct)}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={cn("text-[11px] font-bold tabular-nums", danger && "text-destructive")}>{mm}:{ss}</span>
-      </div>
+    <div role="timer" aria-label={label ?? "Time remaining"} className={cn("flex h-11 min-w-24 shrink-0 items-center justify-center gap-2 rounded-md border bg-background px-3 tabular-nums", danger ? "border-destructive/40 text-destructive" : "border-border text-foreground")}>
+      <Timer className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="text-base font-semibold">{mm}:{ss}</span>
     </div>
   );
 }
@@ -54,17 +40,17 @@ export function Stopwatch({ seconds }: { seconds: number }) {
   const ss = String(seconds % 60).padStart(2, "0");
   return (
     <div className="flex h-10 shrink-0 items-center gap-1 rounded-md border bg-background px-2 text-sm font-bold tabular-nums" aria-label="Time taken" role="timer">
-      <span aria-hidden>⏱</span>{h > 0 ? `${h}:` : ""}{mm}:{ss}
+      <Timer className="h-4 w-4 text-muted-foreground" aria-hidden />{h > 0 ? `${h}:` : ""}{mm}:{ss}
     </div>
   );
 }
 
 /* --------------------------------- Header --------------------------------- */
 export function TestHeader({
-  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, stats, textSizeControl,
+  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, timerLabel = "Time Left", stats, textSizeControl,
 }: {
   title: string; current: number; total: number; progress: number;
-  right?: ReactNode; subtitle?: string; section?: string | null; timer?: ReactNode;
+  right?: ReactNode; subtitle?: string; section?: string | null; timer?: ReactNode; timerLabel?: string;
   stats?: LiveStats; textSizeControl?: ReactNode; mobileTools?: ReactNode; onExit?: () => void;
 }) {
   return (
@@ -97,7 +83,7 @@ export function TestHeader({
           <div className="flex shrink-0 items-center gap-2 px-1 md:border-x md:border-border md:px-3">
             {timer}
             <div className="hidden leading-tight lg:block">
-              <p className="text-[11px] text-muted-foreground">Time Left</p>
+              <p className="text-[11px] text-muted-foreground">{timerLabel}</p>
             </div>
           </div>
         )}
@@ -106,7 +92,7 @@ export function TestHeader({
 
         {/* Inline stat strip (desktop) */}
         {stats && (
-          <div className="hidden shrink-0 items-center gap-5 px-3 xl:flex">
+          <div className="hidden shrink-0 items-center gap-3 px-2 min-[1600px]:flex">
             <HeaderStat label="Correct" value={stats.correct} tone="text-success" />
             <HeaderStat label="Wrong" value={stats.wrong} tone="text-destructive" />
             <HeaderStat label="Skipped" value={stats.skipped} tone="text-warning" />
@@ -229,7 +215,7 @@ export function LivePerformancePanel({ stats, className }: { stats: LiveStats; c
     ["Accuracy", `${stats.accuracy}%`, "text-primary"],
   ];
   if (stats.score !== undefined) cells.push(["Score", stats.score, "text-foreground"]);
-  if (stats.streak !== undefined) cells.push(["Streak", `🔥 ${stats.streak}`, "text-warning"]);
+  if (stats.streak !== undefined) cells.push(["Streak", stats.streak, "text-warning"]);
   if (stats.bestStreak !== undefined) cells.push(["Best", stats.bestStreak, "text-warning"]);
   if (stats.remaining !== undefined) cells.push(["Left", stats.remaining, "text-muted-foreground"]);
   return (
@@ -294,14 +280,15 @@ export function difficultyStars(d?: string | null) {
 
 /* --------------------------------- Option --------------------------------- */
 export function OptionCard({
-  letter, text, state, onClick, disabled, reaction,
+  letter, text, state, onClick, disabled, reaction, answerLabel,
 }: {
   letter: string;
   text: string;
-  state: "idle" | "selected" | "correct" | "wrong" | "dim";
+  state: "idle" | "selected" | "correct" | "wrong" | "dim" | "answer";
   onClick?: () => void;
   disabled?: boolean;
   reaction?: "correct" | "wrong";
+  answerLabel?: string;
 }) {
   return (
     <Button variant="ghost"
@@ -309,10 +296,12 @@ export function OptionCard({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={state === "selected" || state === "correct" || state === "wrong"}
+      aria-label={answerLabel ? `${letter}. ${text}. ${answerLabel}` : undefined}
       className={cn(
         "test-option whitespace-normal text-foreground font-normal disabled:opacity-100",
         state === "selected" && "test-option-selected",
         state === "correct" && "test-option-correct",
+        state === "answer" && "test-option-answer",
         state === "wrong" && "test-option-wrong",
         reaction === "correct" && "answer-new-correct",
         reaction === "wrong" && "animate-test-shake answer-new-wrong",
@@ -326,13 +315,15 @@ export function OptionCard({
           state === "dim" && "border-border bg-muted text-muted-foreground",
           state === "selected" && "border-primary bg-primary text-primary-foreground",
           state === "correct" && "border-success bg-success text-success-foreground",
+          state === "answer" && "border-warning bg-warning text-warning-foreground",
           state === "wrong" && "border-destructive bg-destructive text-destructive-foreground",
         )}
       >
         {letter}
       </span>
 
-      <span className="test-option-text min-w-0 flex-1 break-words">{text}</span>
+      <span className="min-w-0 flex-1"><span className="test-option-text block break-words">{text}</span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-warning" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
+      {state === "answer" && <CheckCircle2 className="h-5 w-5 shrink-0 text-warning" />}
       {state === "correct" && <CheckCircle2 className="answer-status-icon h-5 w-5 shrink-0 text-success" />}
       {state === "wrong" && <XCircle className="answer-status-icon h-5 w-5 shrink-0 text-destructive" />}
       {reaction === "correct" && <AnswerCelebration />}
@@ -398,7 +389,7 @@ export function AnswerFeedback({
             : "border-destructive/30 bg-destructive/15 text-destructive",
         )}
       >
-        {correct ? "✅ Correct!" : "❌ Wrong"}
+        <span className="inline-flex items-center gap-2">{correct ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{correct ? "Correct!" : "Incorrect"}</span>
         <span className="ml-2 text-xs font-medium text-muted-foreground">
           {yourOption ? `Your answer: ${yourOption} · ` : ""}Correct: {correctOption || "—"}
         </span>
@@ -410,7 +401,7 @@ export function AnswerFeedback({
       {concept && <InsightCard icon={Sparkles} title="Important Concept">{concept}</InsightCard>}
       {memoryTip && <InsightCard icon={Brain} title="Memory Tip">{memoryTip}</InsightCard>}
       {aiInsight && (
-        <InsightCard icon={Brain} title="🧠 AJIT AI Insight" tone="primary" defaultOpen>
+        <InsightCard icon={Brain} title="AJIT AI Insight" tone="primary" defaultOpen>
           {aiInsight}
         </InsightCard>
       )}
@@ -457,6 +448,7 @@ const NAV_STATUS_CLASS: Record<NavItemStatus, string> = {
 };
 
 const NAV_LEGEND: Array<[string, string]> = [
+  ["bg-success", "Correct"],
   ["bg-info", "Answered"],
   ["bg-destructive", "Wrong"],
   ["bg-warning", "Skipped"],
@@ -579,12 +571,15 @@ export function NavigatorPanel({
                 aria-current={i === current ? "step" : undefined}
                 aria-label={`Question ${i + 1}, ${st.replace("-", " and ")}`}
                 className={cn(
-                  "flex h-11 items-center justify-center rounded-md border text-sm font-bold transition-colors hover:border-primary",
+                  "relative flex h-11 items-center justify-center rounded-md border text-sm font-bold transition-colors hover:border-primary",
                   NAV_STATUS_CLASS[st],
+                  st === "marked" && "rounded-full border-dashed",
+                  st === "answered-marked" && "rounded-full border-double border-4",
                   i === current && "ring-2 ring-primary ring-offset-2 ring-offset-background",
                 )}
               >
-                {i + 1}
+                <span>{i + 1}</span>
+                {(st === "marked" || st === "answered-marked") && <Flag className="absolute right-0.5 top-0.5 h-2.5 w-2.5" aria-hidden />}
               </Button>
             );
           })}
@@ -617,7 +612,7 @@ export function NavigatorPanel({
       </form>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t pt-3 text-[10px] text-muted-foreground">
-        {NAV_LEGEND.filter(([, l]) => !(hideCorrectness && l === "Wrong")).map(([dot, label]) => (
+        {NAV_LEGEND.filter(([, l]) => hideCorrectness ? !["Correct", "Wrong"].includes(l) : solutionNavigation ? ["Correct", "Wrong", "Skipped"].includes(l) : true).map(([dot, label]) => (
           <span key={label} className="flex items-center gap-1.5">
             <span className={cn("h-2 w-2 rounded-full", dot)} aria-hidden="true" />
             {label}
@@ -663,7 +658,7 @@ export function QuestionNavigator({
           <ListOrdered className="h-4 w-4 text-primary" />
           <span>Questions</span>
           <span className="text-xs font-bold tabular-nums text-muted-foreground">
-            {current + 1}/{total}
+            <span className="hidden min-[360px]:inline">{current + 1}/{total}</span>
           </span>
         </Button>
       </SheetTrigger>
@@ -811,11 +806,11 @@ export function ResultHero({
   );
 }
 
-export function ResultStatGrid({ items }: { items: Array<{ label: string; value: string | number }> }) {
+export function ResultStatGrid({ items, flat = false }: { items: Array<{ label: string; value: string | number }>; flat?: boolean }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {items.map((i) => (
-        <div key={i.label} className="test-glass p-5 text-left">
+        <div key={i.label} className={cn("min-w-0 p-4 text-left", flat ? "border-t border-border" : "test-glass")}>
           <p className="text-2xl font-semibold tabular-nums">{i.value}</p>
           <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">{i.label}</p>
         </div>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, ChevronRight, NotebookPen, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, ChevronRight, NotebookPen, Sparkles, Target, Calculator, Languages, Brain, ShieldCheck } from "lucide-react";
 import { MOCK_MISTAKE_SUBJECTS } from "@/lib/mockMistakes";
 
 export default function MockMistakes() {
@@ -49,7 +49,7 @@ export default function MockMistakes() {
         {loading ? <div className="grid gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-40 rounded-lg" />)}</div> :
           <div className="grid gap-4 sm:grid-cols-2">{MOCK_MISTAKE_SUBJECTS.map((s, index) => <Link key={s.key} to={`/mock-mistakes/${encodeURIComponent(s.key)}`} className="group block">
             <Card className="h-full"><CardContent className="p-5">
-              <div className="flex items-center justify-between"><span className={`flex h-12 w-12 items-center justify-center rounded-lg text-2xl ${["bg-info/10", "bg-accent/10", "bg-warning/10", "bg-success/10"][index % 4]}`}>{s.emoji}</span><ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></div>
+              <div className="flex items-center justify-between"><span className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">{index === 0 ? <Calculator /> : index === 1 ? <Languages /> : index === 2 ? <Brain /> : <ShieldCheck />}</span><ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></div>
               <h3 className="mt-5 text-lg font-semibold">{s.key}</h3>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs"><span className="text-muted-foreground">{counts[s.key] ?? 0} mock{(counts[s.key] ?? 0) !== 1 ? "s" : ""}</span><span className="font-medium text-primary">Open notebook</span></div>
             </CardContent></Card>

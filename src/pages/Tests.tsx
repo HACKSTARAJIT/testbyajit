@@ -14,6 +14,7 @@ import { TestTracker, type Attempt } from "@/components/TestTracker";
 import { TestAttemptSummary } from "@/components/TestAttemptSummary";
 
 type AttemptWithTest = Attempt & {
+  status?: string | null;
   tests?: { title?: string | null; test_part?: string | null } | null;
 };
 
@@ -67,7 +68,7 @@ export default function Tests() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Test library" title="Practice Tests" description="अभ्यास टेस्ट · Practice at your pace or in exam conditions." />
+      <PageHeader eyebrow="Test library" title="Practice Tests" description="अभ्यास टेस्ट" />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -75,7 +76,7 @@ export default function Tests() {
           <Input aria-label="Search" className="h-11 pl-9" placeholder="Search tests..." value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <Select value={subject} onValueChange={setSubject}>
-          <SelectTrigger className="sm:w-56"><SelectValue placeholder="All Subjects" /></SelectTrigger>
+          <SelectTrigger aria-label="Filter tests by subject" className="sm:w-56"><SelectValue placeholder="All Subjects" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Subjects</SelectItem>
             {subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
@@ -96,12 +97,13 @@ export default function Tests() {
             return (
             <Card key={t.id} className="flex flex-col transition-shadow hover:shadow-md">
               <CardContent className="flex flex-1 flex-col p-5">
-                <div className="mb-2 flex items-center gap-2">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
                     <ClipboardList className="h-4 w-4 text-primary" />
                   </div>
                   {t.subjects?.name && <Badge variant="secondary">{t.subjects.name}</Badge>}
-                  {!t.test_link && t.total_questions && <Badge className="gap-1"><Sparkles className="h-3 w-3" /> Online</Badge>}
+                  {!t.test_link && t.total_questions && <Badge variant="outline">Online</Badge>}
+                  {testAttempts.some(a => a.status === "completed") && <Badge variant="secondary">Attempted</Badge>}
                 </div>
                 <h3 className="font-semibold">{t.title}</h3>
                 {t.test_part && <p className="text-xs text-muted-foreground">{t.test_part}</p>}
@@ -129,7 +131,7 @@ export default function Tests() {
                       totalMarks={t.total_marks ?? t.total_questions ?? null}
                     />
                     <Button className="mt-4 w-full" onClick={() => navigate(`/test/${t.id}`)}>
-                      <Play className="mr-1 h-4 w-4" /> Start Test
+                      <Play className="h-4 w-4" /> {testAttempts.some(a => a.status === "completed") ? "Reattempt Test" : "Start Test"}
                     </Button>
                   </>
                 )}

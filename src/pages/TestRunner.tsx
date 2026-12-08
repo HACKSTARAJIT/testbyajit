@@ -148,7 +148,7 @@ export default function TestRunner() {
           setStarted(true);
         }}
       >
-        {attempts.some((attempt) => attempt.status === "completed") ? "🔄 Reattempt Test" : "▶ Start Test"}
+        <PlayCircle className="h-4 w-4" />{attempts.some((attempt) => attempt.status === "completed") ? "Reattempt Test" : "Start Test"}
       </Button>
 
       <PreTestDashboard
@@ -199,7 +199,7 @@ export default function TestRunner() {
           >
             <Zap className="h-8 w-8 shrink-0" />
             <div>
-              <p className="text-lg font-bold">🟢 {resume?.mode === "practice" ? "Continue Practice Mode" : "Practice Mode"}</p>
+              <p className="text-lg font-bold">{resume?.mode === "practice" ? "Continue Practice Mode" : "Practice Mode"}</p>
               <p className="mt-1 text-xs font-normal leading-relaxed text-muted-foreground">{resume?.mode === "practice" ? `Continue from question ${(resume.current_index ?? 0) + 1}.` : "Instant feedback after each question, explanations & auto-saved mistakes."}</p>
             </div>
           </Button>
@@ -210,7 +210,7 @@ export default function TestRunner() {
           >
             <GraduationCap className="h-8 w-8 shrink-0" />
             <div>
-              <p className="text-lg font-bold">🔵 Exam Mode</p>
+              <p className="text-lg font-bold">Exam Mode</p>
               <p className="mt-1 text-xs font-normal leading-relaxed text-muted-foreground">Real exam feel. Results revealed only after you submit.</p>
             </div>
           </Button>

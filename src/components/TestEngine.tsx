@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { adjacentSolutionIndex, solutionIndices, solutionStatus, type SolutionFilter } from "@/lib/solutionFilters";
 import { CELEBRATION_DURATION, useAnswerCelebration } from "@/hooks/useAnswerCelebration";
+import { SubmitTestDialog } from "@/components/test-ui/SubmitTestDialog";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
 import {
   Clock, CheckCircle2, XCircle, ArrowLeft, ArrowRight, Trophy, Flag,
-  Target, RotateCcw, ListChecks, Sparkles, Info, Dice5, Brain, Star, Pause,
+  Target, RotateCcw, ListChecks, Sparkles, Info, Dice5, Brain, Star, Pause, BookOpen, Lightbulb,
 } from "lucide-react";
 import { recordAttempt } from "@/lib/revisionEngine";
 import { TopAccuracyRanking } from "@/components/test-ui/TopAccuracyRanking";
@@ -140,6 +141,7 @@ export function TestEngine({
   const saveGeneration = useRef(0);
   const [pausing, setPausing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
   const submittingRef = useRef(false);
   const savedWrong = useRef<Set<string>>(new Set());
   // Completed attempts of this test (oldest first) — each row is one attempt's history.
@@ -279,14 +281,15 @@ export function TestEngine({
       // Never show a result or feed the mistake pipeline until its durable save succeeds.
       const saved = await persist("completed", final, timeTaken);
       if (!saved) return;
+      setConfirmSubmit(false);
       setSubmittedAnswers({ ...answers });
       setResult({ ...final, timeTaken });
       setSubmitted(true);
-      if (canSave) {
+      if (canSave && userId) {
         const { data: past } = await supabase
           .from("test_attempts")
           .select("id, answers, created_at")
-          .eq("user_id", userId!).eq("test_id", test.id).eq("mode", "practice").eq("status", "completed")
+          .eq("user_id", userId).eq("test_id", test.id).eq("mode", "practice").eq("status", "completed")
           .order("created_at", { ascending: true });
         setHistory((past as any) ?? []);
         const savedAttempt = past?.find((attempt) => attempt.id === attemptId.current);
@@ -346,7 +349,7 @@ export function TestEngine({
     if (solution && filteredIndices.length === 0) return;
     const handleKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.matches("input, textarea, select, [contenteditable='true']")) return;
+      if (target?.matches("input, textarea, select, [contenteditable='true']") || target?.closest("[role=dialog]")) return;
       if (event.key === "ArrowLeft" && previousIndex !== undefined) { event.preventDefault(); setCurrent(previousIndex); }
       if (event.key === "ArrowRight" && nextIndex !== undefined) { event.preventDefault(); setCurrent(nextIndex); }
       const optionIndex = Number(event.key) - 1;
@@ -468,7 +471,7 @@ export function TestEngine({
           xp={xpFor(result.correct, result.accuracy)}
         />
 
-        <AIAnalyzingLoader />
+
 
         <ResultStatGrid
           items={[
@@ -526,14 +529,10 @@ export function TestEngine({
           </Link>
         )}
 
-        {isPractice && (
-          <Button className="btn-ripple h-12 w-full text-base" onClick={openSolution}>
-            📖 View Solution
-          </Button>
-        )}
+        <Button className="btn-ripple h-12 w-full text-base" onClick={openSolution}><BookOpen />View Solution</Button>
         <div className="flex flex-wrap gap-2">
           <Button className="btn-ripple flex-1 bg-card text-foreground" onClick={() => retry(false)}>
-            <RotateCcw className="mr-1 h-4 w-4" /> 🔄 Reattempt Test
+            <RotateCcw className="h-4 w-4" /> Reattempt Test
           </Button>
           {result.incorrect + result.skipped > 0 && (
             <Button variant="outline" className="btn-ripple flex-1" onClick={() => retry(true)}>
@@ -545,67 +544,6 @@ export function TestEngine({
           <p className="text-center text-xs text-muted-foreground">Sign in to save your result history and wrong questions.</p>
         )}
 
-        {!isPractice && (<>
-        <h3 className="pt-2 font-semibold">Review Answers</h3>
-        {sessionQs.map((item, i) => {
-          const chosen = answers[item.id];
-          const order = orderFor(item.id);
-          const itemHistory = history
-            .map((h, n) => ({ n: n + 1, sel: h.answers?.[item.id] as string | undefined, at: h.created_at, id: h.id }))
-            .filter((h) => h.sel !== undefined || history.length > 0);
-          return (
-            <QuestionCard
-              key={item.id}
-              index={i + 1}
-              meta={[test.subjectName, test.test_part]}
-              question={item.question_text}
-              actions={
-                <div className="flex items-center gap-1">
-                  {guesses[item.id] && (
-                    <Badge variant="secondary" className="gap-1 text-[11px]"><Dice5 className="h-3 w-3" /> Guess</Badge>
-                  )}
-                  {!chosen && <Badge variant="outline" className="text-[11px]">Skipped</Badge>}
-                </div>
-              }
-            >
-              {order.map((L, oi) => {
-                const val = item[`option_${L.toLowerCase()}` as keyof EngineQuestion] as string;
-                if (!val || val === "-") return null;
-                const isCorrect = item.correct_option === L;
-                const state = isCorrect ? "correct" : chosen === L ? "wrong" : "idle";
-                return <OptionCard key={L} letter={LETTERS[oi]} text={val} state={state} disabled />;
-              })}
-              <p className="text-sm">
-                <b>Correct Answer:</b> {displayLetter(order, item.correct_option)}
-                {chosen ? <> · <b>Your Answer:</b> {displayLetter(order, chosen)} {chosen === item.correct_option ? "✅" : "❌"}</> : <> · Skipped</>}
-              </p>
-              {item.explanation && (
-                <div className="rounded-md border bg-muted/50 p-3 text-sm">
-                  <p className="mb-1 font-semibold">💡 Explanation</p>
-                  <p className="whitespace-pre-wrap text-muted-foreground">{item.explanation}</p>
-                </div>
-              )}
-              {itemHistory.length > 1 && (
-                <div className="rounded-md border p-3 text-xs">
-                  <p className="mb-2 font-semibold">Attempt History</p>
-                  <ul className="space-y-1">
-                    {itemHistory.map((h) => {
-                      const latest = h.id === attemptId.current;
-                      return (
-                        <li key={h.id} className={cn("flex flex-wrap items-center gap-2", latest && "font-semibold")}>
-                          <span>Attempt {h.n}{latest ? " (Current)" : h.n === itemHistory.length - 1 ? " (Last)" : ""}</span>
-                          <span>{!h.sel ? "⏭ Skipped" : h.sel === item.correct_option ? "✅ Correct" : "❌ Wrong"}</span>
-                          {h.sel && <span>Selected: {displayLetter(order, h.sel)}</span>}
-                          <span className="text-muted-foreground">{new Date(h.at).toLocaleDateString()}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </QuestionCard>
-          );
-        })}</>)}
         <Button variant="outline" className="w-full" onClick={onExit}>Back</Button>
         </div>
       </div>
@@ -657,13 +595,14 @@ export function TestEngine({
         current={current + 1}
         total={sessionQs.length}
         progress={((current + 1) / sessionQs.length) * 100}
-        subtitle={`${solution ? `📖 ${currentAttemptNumber > 0 ? `Attempt ${currentAttemptNumber} · ` : ""}Solution Mode` : mode === "practice" ? "⚡ Practice Mode" : "🎯 Exam Mode"}${shuffle ? " · 🔀 Shuffled" : ""}`}
+        subtitle={`${solution ? `${currentAttemptNumber > 0 ? `Attempt ${currentAttemptNumber} · ` : ""}Solution Mode` : mode === "practice" ? "Practice Mode" : "Exam Mode"}${shuffle ? " · Shuffled" : ""}`}
         section={test.test_part || test.subjectName}
         timer={solution
           ? <Stopwatch seconds={result?.timeTaken ?? 0} />
           : isPractice
             ? <Stopwatch seconds={elapsed} />
             : <CircularTimer secondsLeft={secondsLeft} totalSeconds={(test.duration_minutes ?? 30) * 60} />}
+        timerLabel={solution || isPractice ? "Time Taken" : "Time Left"}
         textSizeControl={<TestTextSizeControl {...textSize} />}
         mobileTools={
           <>
@@ -736,7 +675,7 @@ export function TestEngine({
         }
       >
         {solution && result && (
-          <section className="rounded-lg border border-primary/25 bg-card/70 p-4" data-testid="solution-attempt-summary">
+          <section className="border-b border-border py-4" data-testid="solution-attempt-summary">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">
@@ -746,7 +685,7 @@ export function TestEngine({
               </div>
               <Badge variant="secondary">Read only</Badge>
             </div>
-            <ResultStatGrid items={[
+            <ResultStatGrid flat items={[
               { label: "Score", value: `${result.score}/${result.totalMarks || sessionQs.length}` },
               { label: "Correct", value: result.correct },
               { label: "Wrong", value: result.incorrect },
@@ -792,30 +731,30 @@ export function TestEngine({
           meta={[test.subjectName, test.test_part]}
           question={q.question_text}
           actions={solution ? (
-            <Badge variant="secondary" className="text-[11px]">📖 Solution Mode</Badge>
+            <Badge variant="secondary" className="gap-1 text-[11px]"><BookOpen className="h-3 w-3" /> Solution Mode</Badge>
           ) :
             <div className="flex flex-wrap items-center justify-end gap-1">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={toggleGuess}
                 aria-pressed={!!guessArmed[q.id]}
                 aria-label="Toggle guess mode for this question"
                 title="Mark this answer as a guess (does not affect scoring)"
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  "inline-flex min-h-11 items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors",
                   guessArmed[q.id]
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-muted/30 text-muted-foreground hover:border-primary/50",
                 )}
               >
                 <Dice5 className="h-3.5 w-3.5" /> Guess {guessArmed[q.id] ? "ON" : "OFF"}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => toggleMark("review")}
                 aria-pressed={marked[q.id] === "review"}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
                   marked[q.id] === "review"
                     ? "text-warning"
                     : "text-muted-foreground hover:text-foreground",
@@ -823,7 +762,7 @@ export function TestEngine({
               >
                 <Star className={cn("h-4 w-4", marked[q.id] === "review" && "fill-warning")} />
                 Mark for Review
-              </button>
+              </Button>
             </div>
           }
 
@@ -842,7 +781,7 @@ export function TestEngine({
             const selected = (solution ? submittedAnswers : answers)[q.id] === L;
             const isCorrect = q.correct_option === L;
             const state = solution
-              ? isCorrect ? "correct" : selected ? "wrong" : "idle"
+              ? isCorrect ? selected ? "correct" : "answer" : selected ? "wrong" : "idle"
               : revealedNow
                 ? isCorrect ? "correct" : selected ? "wrong" : "dim"
                 : selected ? "selected" : "idle";
@@ -851,7 +790,8 @@ export function TestEngine({
                 key={L}
                 letter={LETTERS[oi]}
                 text={val}
-                state={state as any}
+                state={state}
+                answerLabel={solution ? isCorrect ? selected ? "Your answer · Correct" : "Correct answer" : selected ? "Your answer · Incorrect" : undefined : undefined}
                 reaction={!solution && selected && celebration.reaction ? (celebration.reaction.correct ? "correct" : "wrong") : undefined}
                 disabled={solution || !!revealedNow}
                 onClick={() => choose(L)}
@@ -944,7 +884,7 @@ export function TestEngine({
         ) : (
           <Button
             variant="outline"
-            className={cn("h-12 min-w-0 rounded-md px-1 text-xs md:px-4 md:text-sm", marked[q.id] === "review" && "border-secondary/60 bg-secondary/15 text-secondary")}
+            className={cn("h-12 min-w-0 rounded-md px-1 text-xs md:px-4 md:text-sm", marked[q.id] === "review" && "border-accent/60 bg-accent/10 text-accent")}
             onClick={() => toggleMark("review")}
           >
             <Flag className="h-4 w-4" /> Review &amp; Mark
@@ -963,16 +903,17 @@ export function TestEngine({
           <Button
             className="h-12 min-w-0 rounded-md px-2 md:px-4"
             disabled={submitting}
-            onClick={() => {
-              if (mode === "exam" && answeredCount < sessionQs.length &&
-                !confirm(`${sessionQs.length - answeredCount} unanswered. Submit anyway?`)) return;
-              submit();
-            }}
+            onClick={() => setConfirmSubmit(true)}
           >
             {submitting ? "Saving…" : "Submit Test"}
           </Button>
         )}
       </TestBottomNav>
+      <SubmitTestDialog open={confirmSubmit} onOpenChange={setConfirmSubmit}
+        attempted={answeredCount} unanswered={sessionQs.length - answeredCount}
+        marked={Object.values(marked).filter(Boolean).length}
+        time={formatAttemptTime(isPractice ? elapsed : secondsLeft)} timeLabel={isPractice ? "Time Taken" : "Time Left"}
+        submitting={submitting} onSubmit={() => { void submit(); }} />
     </div>
   );
 }
@@ -982,7 +923,7 @@ export function TestEngine({
 function MiniStat({ label, value, tone }: { label: string; value: any; tone?: "success" | "danger" }) {
   return (
     <div className={cn(
-      "rounded-xl border p-2 text-center",
+      "rounded-md border p-2 text-center",
       tone === "success" && "border-success/30 bg-success/10",
       tone === "danger" && "border-destructive/30 bg-destructive/10",
       !tone && "border-border bg-muted/40",

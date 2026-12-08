@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,10 +48,10 @@ export default function ChapterTests() {
         <ArrowLeft className="mr-1 h-4 w-4" /> {chapterName}
       </Button>
 
-      <h1 className="text-2xl font-bold">Tests</h1>
+      <PageHeader eyebrow={chapterName} title="Tests" />
 
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-lg" />)}</div>
       ) : tests.length === 0 ? (
         <Card><CardContent className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
           <ClipboardList className="h-10 w-10" />
@@ -65,8 +66,8 @@ export default function ChapterTests() {
               <Card key={t.id}>
                 <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary">
-                      <ClipboardList className="h-5 w-5 text-primary-foreground" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                      <ClipboardList className="h-5 w-5 text-primary" />
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold">{t.title}</h3>
