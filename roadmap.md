@@ -1,14 +1,15 @@
 
 ## Current tasks
-- [ ] Apply updated Midnight Indigo/Porcelain palette and accessibility refinements
-- [ ] Complete professional CBT palette, timer, result and solution presentation refinements
-- [ ] Verify updated screens across all requested widths, real test modes and read-only history
-- [ ] Audit all accessible routes and existing shared UI for the complete visual transformation
-- [ ] Establish consistent light/dark tokens, typography, shared controls and accessible states
-- [ ] Redesign desktop sidebar, tablet drawer and mobile bottom navigation without changing routes
-- [ ] Transform Home, dashboard, mistake modules, trackers, AI, admin and learning screens
-- [ ] Polish shared CBT, results, attempt history and read-only solutions without changing engine logic
-- [ ] Verify responsive routes, navigation, themes and existing behavior; document honest coverage and limitations
+- [x] Apply updated Midnight Indigo/Porcelain palette and accessibility refinements
+- [x] Complete professional CBT palette, timer, result and solution presentation refinements
+- [x] Verify updated screens across all requested widths, real test modes and read-only history
+- [x] Audit all accessible routes and existing shared UI for the complete visual transformation
+- [x] Establish consistent light/dark tokens, typography, shared controls and accessible states
+- [x] Redesign desktop sidebar, tablet drawer and mobile bottom navigation without changing routes
+- [x] Apply shared visual foundation across Home, dashboard, mistake modules, trackers, AI, admin and learning screens; refine revision screens and notebook cards
+- [ ] Verify destructive/admin publishing and paid AI workflows — requires authorized disposable fixtures and permission for live operations; read-only route checks are complete
+- [x] Polish shared CBT, results, attempt history and read-only solutions without changing engine logic
+- [x] Verify responsive routes, navigation, themes and existing behavior; document honest coverage and limitations
 - [x] Add unlimited completed-attempt cards with stable attempt numbers and per-attempt Solution Mode
 - [x] Keep reattempts fresh, submissions idempotent, incomplete resume separate and solution reviews read-only
 - [x] Verify two saved attempts, independent answers/stats/filters, fresh-session persistence, 390px layouts, saved-answer resume and App Test Mistakes submission integration; 51 tests pass

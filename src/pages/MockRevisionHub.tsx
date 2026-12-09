@@ -237,16 +237,15 @@ export default function MockRevisionHubPage() {
   return (
     <div className="space-y-6 pb-16">
       <Button variant="ghost" size="sm" onClick={() => navigate("/smart-revision")} className="gap-1 -ml-2">
-        <ArrowLeft className="h-4 w-4" /> Smart Revision
+        <ArrowLeft className="h-4 w-4" /> App Test Mistakes
       </Button>
 
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-lg bg-primary/5 p-6 text-foreground shadow-lg">
-        <Sparkles className="absolute -right-4 -top-4 h-28 w-28 opacity-15" />
+      <div className="border-b border-border py-6 text-foreground">
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-muted/50 p-3 backdrop-blur-sm"><Brain className="h-7 w-7" /></div>
           <div>
-            <h1 className="text-2xl font-semibold font-display">🧠 Mock Revision Hub</h1>
+            <h1 className="text-2xl font-semibold font-display">Mock Revision Hub</h1>
             <p className="text-sm text-foreground">
               Automatically generated revision tests from your Full Mocks & Practice Tests.
             </p>
@@ -270,12 +269,12 @@ export default function MockRevisionHubPage() {
         </div>
       ) : (
         <Tabs defaultValue="subjects" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 rounded-lg">
-            <TabsTrigger value="subjects" className="rounded-xl text-[11px] sm:text-sm">📚 Subject</TabsTrigger>
-            <TabsTrigger value="chapters" className="rounded-xl text-[11px] sm:text-sm">📖 Chapter</TabsTrigger>
-            <TabsTrigger value="topics" className="rounded-xl text-[11px] sm:text-sm">🎯 Topic</TabsTrigger>
-            <TabsTrigger value="mocks" className="rounded-xl text-[11px] sm:text-sm">📄 Mock</TabsTrigger>
-            <TabsTrigger value="special" className="rounded-xl text-[11px] sm:text-sm">🔥 Special</TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-lg sm:grid-cols-5">
+            <TabsTrigger value="subjects" className="min-h-11 gap-1 rounded-md text-xs sm:text-sm"><BookOpen className="h-3.5 w-3.5" />Subject</TabsTrigger>
+            <TabsTrigger value="chapters" className="min-h-11 gap-1 rounded-md text-xs sm:text-sm"><Layers className="h-3.5 w-3.5" />Chapter</TabsTrigger>
+            <TabsTrigger value="topics" className="min-h-11 gap-1 rounded-md text-xs sm:text-sm"><Target className="h-3.5 w-3.5" />Topic</TabsTrigger>
+            <TabsTrigger value="mocks" className="min-h-11 gap-1 rounded-md text-xs sm:text-sm"><FileText className="h-3.5 w-3.5" />Mock</TabsTrigger>
+            <TabsTrigger value="special" className="min-h-11 gap-1 rounded-md text-xs sm:text-sm"><Flame className="h-3.5 w-3.5" />Special</TabsTrigger>
           </TabsList>
 
           {/* Subject Wise */}

@@ -6,6 +6,7 @@ import { fetchRevision } from "@/lib/study";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Star, BookOpen, ClipboardList, ChevronRight } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 
 type Item = { id: string; item_type: string; item_id: string; subject_id: string | null };
 
@@ -36,14 +37,11 @@ export default function Revision() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Star className="h-6 w-6 text-secondary" />
-        <h1 className="text-2xl font-semibold">Revision List / रिवीजन</h1>
-      </div>
+      <PageHeader eyebrow="Learn & improve" title="Revision List / रिवीजन" />
 
       {items.length === 0 ? (
         <Card><CardContent className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
-          <Star className="h-10 w-10" /><p>Nothing marked for revision yet. Tap the ⭐ on any chapter or test.</p>
+          <Star className="h-10 w-10" /><p>Nothing marked for revision yet.</p>
         </CardContent></Card>
       ) : (
         <div className="space-y-2">
@@ -54,7 +52,7 @@ export default function Revision() {
               <Link key={it.id} to={to}>
                 <Card className="transition-all hover:shadow-md">
                   <CardContent className="flex items-center gap-3 p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">

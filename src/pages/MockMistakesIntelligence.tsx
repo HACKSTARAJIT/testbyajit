@@ -130,7 +130,7 @@ export default function MockMistakesIntelligence() {
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-muted/50 p-3"><Brain className="h-6 w-6" /></div>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold">🧠 AJIT AI Intelligence</h1>
+            <h1 className="font-display text-2xl font-semibold">AJIT AI Intelligence</h1>
             <p className="text-sm text-foreground">सिर्फ आपके imported Mock Mistakes से बनी व्यक्तिगत सलाह</p>
           </div>
         </div>
@@ -241,7 +241,7 @@ export default function MockMistakesIntelligence() {
           ) : null}
 
           {report.repeated_questions?.length ? (
-            <Card title="🔥 Repeated Mistake (वही imported प्रश्न)" icon={null}>
+            <Card title="Repeated Mistake (वही imported प्रश्न)" icon={<Flame className="h-4 w-4 text-warning" />}>
               <div className="space-y-2">
                 {report.repeated_questions.map((q) => (
                   <div key={q.id} className="rounded-xl bg-muted/40 p-3">
@@ -257,7 +257,7 @@ export default function MockMistakesIntelligence() {
           ) : null}
 
           {report.improvements?.length ? (
-            <Card title="🟢 Improvement Detected" icon={<TrendingUp className="h-4 w-4 text-success" />}>
+            <Card title="Improvement Detected" icon={<TrendingUp className="h-4 w-4 text-success" />}>
               <ul className="space-y-2 text-sm">
                 {report.improvements.map((im, i) => (
                   <li key={i} className="rounded-xl bg-muted/40 p-3">
@@ -270,7 +270,7 @@ export default function MockMistakesIntelligence() {
           ) : null}
 
           {report.what_changed?.length ? (
-            <Card title="🔄 क्या बदला?" icon={null}>
+            <Card title="क्या बदला?" icon={<RefreshCw className="h-4 w-4 text-primary" />}>
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {report.what_changed.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
@@ -287,7 +287,7 @@ export default function MockMistakesIntelligence() {
 
           {report.selection_focus?.length ? (
             <div className="rounded-lg border-l-2 border-primary bg-primary/5 p-5 text-foreground">
-              <p className="font-display text-lg font-bold">🎯 SELECTION FOCUS</p>
+              <p className="flex items-center gap-2 font-display text-lg font-semibold"><Target className="h-4 w-4 text-primary" />Selection Focus</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
                 {report.selection_focus.map((w, i) => <li key={i}>{w}</li>)}
               </ul>

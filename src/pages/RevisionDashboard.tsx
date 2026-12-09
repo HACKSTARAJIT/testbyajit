@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { fetchActivity, fetchBookmarks, fetchNotes } from "@/lib/study";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   LayoutGrid, BookMarked, StickyNote, BookOpen, ClipboardList,
   AlertTriangle, Clock, ChevronRight, FileText,
@@ -44,10 +45,7 @@ export default function RevisionDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <LayoutGrid className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-semibold">Revision Dashboard</h1>
-      </div>
+      <PageHeader eyebrow="Learn & improve" title="Revision Dashboard" />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <QuickCard to="/wrong-questions" icon={AlertTriangle} label="Wrong Questions Pending" value={stats.wrongPending} />
@@ -104,7 +102,7 @@ function ContinueCard({ title, item, icon: Icon }: { title: string; item: any; i
     <Link to={to}>
       <Card className="h-full transition-all hover:shadow-md">
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary/15 text-secondary"><Icon className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">{title}</p>
             <p className="truncate font-medium">{item?.title ?? "Nothing yet"}</p>

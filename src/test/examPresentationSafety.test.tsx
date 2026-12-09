@@ -11,6 +11,7 @@ const questions = [{ id: "q1", question_text: "Real rule check", option_a: "Firs
 
 describe("Submission and Exam safety", () => {
   it("keeps Exam responses neutral until explicit submission and preserves the saved choice when cancelling", async () => {
+    window.scrollTo = vi.fn();
     const onSubmit = vi.fn();
     render(<MemoryRouter><TestEngine test={{ id: "t", title: "Exam safety", duration_minutes: 30 }} questions={questions} mode="exam" userId="test-user" isPreview saveAttempt={false} autoRecord={false} onSubmit={onSubmit} onExit={vi.fn()} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "B Second" }));

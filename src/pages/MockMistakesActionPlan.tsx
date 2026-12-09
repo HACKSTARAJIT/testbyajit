@@ -70,11 +70,11 @@ export default function MockMistakesActionPlan() {
     return (
       <div className={`glass-card space-y-3 rounded-lg p-4 ${completed ? "opacity-70" : ""}`}>
         <div className="flex items-start gap-3">
-          <button onClick={() => toggle(a)} className="mt-0.5 shrink-0" aria-label="mark done">
+          <Button variant="ghost" size="icon" onClick={() => toggle(a)} className="shrink-0" aria-label={completed ? "Reopen action" : "Complete action"} aria-pressed={completed}>
             {completed
               ? <CheckCircle2 className="h-5 w-5 text-success" />
               : <Square className="h-5 w-5 text-muted-foreground" />}
-          </button>
+          </Button>
           <div className="min-w-0 flex-1 space-y-1">
             <p className={`text-xs font-medium ${p.cls}`}>{p.dot} {p.label} · {ACTION_LABEL[a.action_type] ?? "अभ्यास"}</p>
             <p className={`font-semibold leading-snug ${completed ? "line-through" : ""}`}>{a.title}</p>
@@ -117,7 +117,7 @@ export default function MockMistakesActionPlan() {
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-muted/50 p-3"><Target className="h-6 w-6" /></div>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold">🎯 ACTION PLAN</h1>
+            <h1 className="font-display text-2xl font-semibold">Action Plan</h1>
             <p className="text-sm text-foreground">आपकी असली Mock Mistakes से बना अगला कदम</p>
           </div>
         </div>
@@ -131,15 +131,15 @@ export default function MockMistakesActionPlan() {
         )}
       </div>
 
-      <button
+      <Button variant="outline"
         onClick={() => navigate("/mock-mistakes/intelligence")}
-        className="btn-ripple glass-card flex w-full items-center gap-3 rounded-lg p-3 text-left"
+        className="flex h-auto min-h-11 w-full items-center gap-3 whitespace-normal rounded-lg p-3 text-left"
       >
         <Brain className="h-5 w-5 text-primary" />
         <p className="min-w-0 flex-1 truncate text-sm">
-          <b>🧠 AJIT AI Intelligence</b> — पहले विश्लेषण देखें
+          <b>AJIT AI Intelligence</b> — पहले विश्लेषण देखें
         </p>
-      </button>
+      </Button>
 
       <Button onClick={generate} disabled={running} className="w-full rounded-lg">
         {running ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
@@ -174,14 +174,14 @@ export default function MockMistakesActionPlan() {
 
           {(plan.today?.length ?? 0) > 0 && (
             <section className="space-y-3">
-              <h2 className="font-display text-lg font-bold">🔥 आज का मुख्य फोकस</h2>
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Target className="h-4 w-4 text-primary" />आज का मुख्य फोकस</h2>
               {plan.today?.map((a) => <Item key={a.action_key} a={a} />)}
             </section>
           )}
 
           {(plan.next?.length ?? 0) > 0 && (
             <section className="space-y-3">
-              <h2 className="font-display text-lg font-bold">➡️ इसके बाद</h2>
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><ArrowRight className="h-4 w-4 text-primary" />इसके बाद</h2>
               {plan.next?.map((a) => <Item key={a.action_key} a={a} />)}
             </section>
           )}
@@ -189,7 +189,7 @@ export default function MockMistakesActionPlan() {
           {plan.improvement && (
             <section className="glass-card space-y-2 rounded-lg p-4">
               <p className="flex items-center gap-2 font-semibold">
-                <TrendingUp className="h-4 w-4 text-success" /> 📈 हाल का सुधार
+                <TrendingUp className="h-4 w-4 text-success" /> हाल का सुधार
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">{plan.improvement}</p>
             </section>
