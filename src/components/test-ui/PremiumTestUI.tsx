@@ -9,7 +9,7 @@ import { AnswerCelebration } from "./AnswerCelebration";
 import {
   Brain, CheckCircle2, XCircle, Lightbulb, Zap, Sparkles, ChevronDown,
   ArrowLeft, ArrowRight, Flag, Timer, ListOrdered, Maximize2, Minimize2,
-  Minus, Plus,
+  Minus, Plus, MoreHorizontal,
 } from "lucide-react";
 
 /**
@@ -47,11 +47,12 @@ export function Stopwatch({ seconds }: { seconds: number }) {
 
 /* --------------------------------- Header --------------------------------- */
 export function TestHeader({
-  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, timerLabel = "Time Left", stats, textSizeControl,
+  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, timerLabel = "Time Left", stats, textSizeControl, royal = false, navigator,
 }: {
   title: string; current: number; total: number; progress: number;
   right?: ReactNode; subtitle?: string; section?: string | null; timer?: ReactNode; timerLabel?: string;
   stats?: LiveStats; textSizeControl?: ReactNode; mobileTools?: ReactNode; onExit?: () => void;
+  royal?: boolean; navigator?: ReactNode;
 }) {
   return (
     <header className="test-header sticky top-0 z-30 -mx-3 mb-3 border-b bg-card/95 px-3 py-2 backdrop-blur-xl sm:-mx-5 sm:px-5">
@@ -74,7 +75,7 @@ export function TestHeader({
           <p className="truncate text-[11px] text-muted-foreground">
             <span className="md:hidden">Q {current} / {total}</span>
             <span className="hidden md:inline">{section ? `${section} · ` : ""}Question {current} / {total}</span>
-            {subtitle ? <span className="hidden lg:inline"> · {subtitle}</span> : null}
+            {subtitle ? <span className={royal ? "inline" : "hidden lg:inline"}> · {subtitle}</span> : null}
           </p>
         </div>
 
@@ -88,7 +89,16 @@ export function TestHeader({
           </div>
         )}
 
-        {textSizeControl && <div className="hidden shrink-0 md:block">{textSizeControl}</div>}
+        {textSizeControl && <div className={royal ? "royal-header-tools shrink-0" : "hidden shrink-0 md:block"}>{textSizeControl}</div>}
+        {navigator}
+        {royal && <Sheet>
+          <SheetTrigger asChild><Button variant="outline" size="icon" className="royal-header-more h-11 w-11 shrink-0" aria-label="More test controls" title="More test controls"><MoreHorizontal className="h-5 w-5" /></Button></SheetTrigger>
+          <SheetContent side="bottom" className="royal-cbt royal-cbt-drawer pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+            <SheetTitle>Test controls</SheetTitle>
+            <SheetDescription className="sr-only">Reading, sound, pause and focus controls</SheetDescription>
+            <div className="mt-5 flex flex-wrap items-center gap-3">{mobileTools}</div>
+          </SheetContent>
+        </Sheet>}
 
         {/* Inline stat strip (desktop) */}
         {stats && (
@@ -103,7 +113,7 @@ export function TestHeader({
           </div>
         )}
 
-        {right && <div className="hidden shrink-0 md:block">{right}</div>}
+        {right && <div className={royal ? "royal-header-tools shrink-0" : "hidden shrink-0 md:block"}>{right}</div>}
         {onExit && (
           <Button type="button" variant="outline" onClick={onExit} className="hidden h-11 shrink-0 md:inline-flex" aria-label="Exit test">
             Exit
@@ -111,7 +121,7 @@ export function TestHeader({
         )}
       </div>
 
-      {mobileTools && <div className="mx-auto mt-2 flex max-w-[1600px] flex-wrap items-center justify-between gap-2 md:hidden">{mobileTools}</div>}
+      {mobileTools && !royal && <div className="mx-auto mt-2 flex max-w-[1600px] flex-wrap items-center justify-between gap-2 md:hidden">{mobileTools}</div>}
 
       <div className="mx-auto mt-2 h-0.5 max-w-[1600px] overflow-hidden bg-muted">
         <div
@@ -629,7 +639,7 @@ export function NavigatorPanel({
  * Purely presentational; jumping is delegated to `onJump`.
  */
 export function QuestionNavigator({
-  total, current, statusFor, onJump, triggerClassName, floating = false, hideCorrectness = false, solutionNavigation,
+  total, current, statusFor, onJump, triggerClassName, floating = false, hideCorrectness = false, solutionNavigation, royal = false,
 }: {
   total: number;
   current: number;
@@ -639,6 +649,7 @@ export function QuestionNavigator({
   floating?: boolean;
   hideCorrectness?: boolean;
   solutionNavigation?: SolutionNavigation;
+  royal?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -666,6 +677,7 @@ export function QuestionNavigator({
         side={isMobile ? "bottom" : "right"}
         className={cn(
           "border-border bg-card/95 backdrop-blur-2xl",
+          royal && "royal-cbt royal-cbt-drawer",
           isMobile ? "h-[88dvh] rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" : "w-[340px] sm:max-w-sm",
         )}
       >
@@ -677,7 +689,7 @@ export function QuestionNavigator({
           statusFor={statusFor}
           hideCorrectness={hideCorrectness}
           solutionNavigation={solutionNavigation}
-          onJump={(i) => { onJump(i); setOpen(false); }}
+          onJump={(i) => { onJump(i); if (!royal || isMobile) setOpen(false); }}
         />
       </SheetContent>
     </Sheet>

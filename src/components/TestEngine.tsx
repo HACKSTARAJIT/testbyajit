@@ -9,6 +9,7 @@ import { adjacentSolutionIndex, solutionIndices, solutionStatus, type SolutionFi
 import { CELEBRATION_DURATION, useAnswerCelebration } from "@/hooks/useAnswerCelebration";
 import { SubmitTestDialog } from "@/components/test-ui/SubmitTestDialog";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
+import "@/components/test-ui/royal-cbt.css";
 import {
   Clock, CheckCircle2, XCircle, ArrowLeft, ArrowRight, Trophy, Flag,
   Target, RotateCcw, ListChecks, Sparkles, Info, Dice5, Brain, Star, Pause, BookOpen, Lightbulb,
@@ -588,8 +589,10 @@ export function TestEngine({
     (attemptId.current ? history.findIndex((attempt) => attempt.id === attemptId.current) + 1 : 0);
 
   return (
-    <div className="test-shell" data-test-text-size={textSize.size}>
+    <div className={cn("test-shell", !solution && "royal-cbt")} data-test-text-size={textSize.size}>
       <TestHeader
+        royal={!solution}
+        navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} triggerClassName="royal-nav-trigger" /> : undefined}
         title={test.title}
         onExit={solution ? closeSolution : isPractice && canSave ? pause : onExit}
         current={current + 1}
@@ -606,7 +609,7 @@ export function TestEngine({
         textSizeControl={<TestTextSizeControl {...textSize} />}
         mobileTools={
           <>
-            <QuestionNavigator
+            {solution && <QuestionNavigator
               total={sessionQs.length}
               current={current}
               statusFor={navStatus}
@@ -614,8 +617,9 @@ export function TestEngine({
               solutionNavigation={solutionNavigation}
               onJump={goto}
               triggerClassName="h-10"
-            />
+            />}
             <TestTextSizeControl {...textSize} compact />
+            {!solution && <FocusModeButton focus={focus} onToggle={toggleFocus} />}
             {isPractice && !solution && <FireworksSoundControl enabled={celebration.soundEnabled} onToggle={celebration.toggleSound} />}
             {isPractice && canSave && !solution && (
               <Button
@@ -661,8 +665,9 @@ export function TestEngine({
         }
       />
 
+      <div className={!solution ? "royal-workspace" : undefined}>
       <TestWorkspace
-        showSidebar={!focus}
+        showSidebar={solution && !focus}
         sidebar={
           <NavigatorPanel
             total={sessionQs.length}
@@ -860,6 +865,7 @@ export function TestEngine({
         </>}
 
       </TestWorkspace>
+      </div>
 
 
       <TestBottomNav>

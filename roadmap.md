@@ -1,5 +1,7 @@
 
 ## Current tasks
+- [x] Scope Royal Elite styling to active CBT only, with a collapsible navigator and compact controls
+- [x] Verify Royal CBT navigation, answer preservation, modes and requested viewport widths
 - [x] Apply updated Midnight Indigo/Porcelain palette and accessibility refinements
 - [x] Complete professional CBT palette, timer, result and solution presentation refinements
 - [x] Verify updated screens across all requested widths, real test modes and read-only history

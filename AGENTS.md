@@ -12,3 +12,5 @@
 - Derive App Test Wrong Count only from app_test_wrong_occurrences, written by the test_attempts completion trigger (unique per attempt/question); reviews and mistake practice can never add wrong occurrences.
 - Keep the submission confirmation presentational and delegate saving to the existing engine; automatic Exam submission bypasses only the dialog, never persistence.
 - Define both application palettes in global HSL tokens and reuse the shared shell and test UI; consistent surfaces must not introduce a second engine or record writes.
+
+- Apply the Royal CBT theme only through the active TestEngine opt-in class and explicitly themed portals; shared result, solution and mistake screens must retain their existing presentation.
