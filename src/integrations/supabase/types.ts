@@ -3186,6 +3186,7 @@ export type Database = {
           marked: Json | null
           marks_obtained: number
           mode: string
+          question_timings: Json | null
           shuffle_mode: boolean
           skipped_count: number
           status: string
@@ -3209,6 +3210,7 @@ export type Database = {
           marked?: Json | null
           marks_obtained?: number
           mode?: string
+          question_timings?: Json | null
           shuffle_mode?: boolean
           skipped_count?: number
           status?: string
@@ -3231,6 +3233,7 @@ export type Database = {
           marked?: Json | null
           marks_obtained?: number
           mode?: string
+          question_timings?: Json | null
           shuffle_mode?: boolean
           skipped_count?: number
           status?: string

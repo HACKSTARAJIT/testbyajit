@@ -47,7 +47,7 @@ export default function TestRunner() {
           .select("*")
           .eq("user_id", user.id).eq("test_id", id)
           .order("created_at", { ascending: true });
-        const allAttempts = (atts ?? []) as TestAttemptRecord[];
+        const allAttempts = (atts ?? []) as unknown as TestAttemptRecord[];
         setAttempts(allAttempts);
         // Incomplete attempts stay separate from permanent completed history.
         const practiceAttempts = allAttempts
@@ -115,6 +115,7 @@ export default function TestRunner() {
           current_index: activeResume.current_index ?? 0,
           marked: activeResume.marked ?? {},
           elapsed_seconds: activeResume.time_taken_seconds ?? 0,
+          question_timings: activeResume.question_timings,
         } : undefined}
       />
     );

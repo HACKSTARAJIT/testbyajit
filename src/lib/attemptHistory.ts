@@ -19,6 +19,7 @@ export type TestAttemptRecord = {
   time_taken_seconds: number;
   current_index: number;
   shuffle_mode: boolean;
+  question_timings?: unknown;
   created_at: string;
   updated_at: string;
 };

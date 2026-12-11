@@ -14,3 +14,5 @@
 - Define both application palettes in global HSL tokens and reuse the shared shell and test UI; consistent surfaces must not introduce a second engine or record writes.
 
 - Apply the Royal CBT theme only through the active TestEngine opt-in class and explicitly themed portals; shared result, solution and mistake screens must retain their existing presentation.
+- Keep active question milliseconds in the existing attempt snapshot, with a monotonic single-segment clock and serialized cumulative checkpoints; the same state supplies live display and selected-attempt analysis without a second engine.
+- Hold a browser session lock per attempt while timing, and cache only cumulative durations (never segment timestamps); this prevents same-browser double counting and excludes time between sessions.

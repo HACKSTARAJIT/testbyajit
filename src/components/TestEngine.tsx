@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { adjacentSolutionIndex, solutionIndices, solutionStatus, type SolutionFilter } from "@/lib/solutionFilters";
 import { CELEBRATION_DURATION, useAnswerCelebration } from "@/hooks/useAnswerCelebration";
 import { SubmitTestDialog } from "@/components/test-ui/SubmitTestDialog";
+import { useQuestionTiming } from "@/hooks/useQuestionTiming";
+import { LiveQuestionTimer, QuestionTimeAnalysis } from "@/components/test-ui/QuestionTimeIntelligence";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
 import "@/components/test-ui/royal-cbt.css";
 import {
@@ -90,6 +92,7 @@ export function TestEngine({
     current_index: number;
     marked: Record<string, MarkState>;
     elapsed_seconds?: number;
+    question_timings?: unknown;
   };
   /** A completed attempt opened from history. Always read-only. */
   reviewAttempt?: NumberedAttempt;
@@ -136,7 +139,9 @@ export function TestEngine({
   elapsedRef.current = elapsed;
   const startTime = useRef<number>(Date.now());
   const qStartTime = useRef<number>(Date.now());
-  const attemptId = useRef<string | null>(reviewAttempt?.id ?? resume?.attemptId ?? null);
+  const [timingSessionId, setTimingSessionId] = useState(() => reviewAttempt?.id ?? resume?.attemptId ?? crypto.randomUUID());
+  const attemptId = useRef<string | null>(timingSessionId);
+  const attemptCreated = useRef(!!reviewAttempt || !!resume);
   const pendingInsert = useRef<Promise<string> | null>(null);
   const pendingSave = useRef<Promise<void>>(Promise.resolve());
   const saveGeneration = useRef(0);
@@ -173,6 +178,11 @@ export function TestEngine({
 
 
   const q = sessionQs[current];
+  const checkpointSave = useRef<() => void>(() => undefined);
+  const timing = useQuestionTiming({ sessionId: timingSessionId, userId, questionId: q?.id,
+    enabled: !submitted && !submitting && !pausing,
+    initial: reviewAttempt?.question_timings ?? resume?.question_timings,
+    onCheckpoint: () => checkpointSave.current() });
   const celebration = useAnswerCelebration(q?.id, isPractice && !submitted);
   const autoAdvance = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(autoAdvance.current), [current, submitted]);
@@ -196,7 +206,7 @@ export function TestEngine({
   }, [answers, sessionQs]);
 
   // ---- attempt persistence ----
-  const canSave = !!userId && !isPreview && saveAttempt && !isReview;
+  const canSave = !!userId && !isPreview && saveAttempt && !isReview && timing.hasLock;
 
   const persist = useCallback(async (status: "in_progress" | "completed", finalStats?: typeof stats, timeTaken?: number) => {
     if (!canSave) return true;
@@ -223,18 +233,19 @@ export function TestEngine({
     const generation = saveGeneration.current;
     const save = async () => {
       if (generation !== saveGeneration.current) return;
-      if (!attemptId.current) {
+      if (!attemptCreated.current) {
         pendingInsert.current ??= (async () => {
-          const { data, error } = await supabase.from("test_attempts").insert({ ...payload, answers: {}, marked: {}, current_index: 0, time_taken_seconds: 0 }).select("id").single();
+          const { data, error } = await supabase.from("test_attempts").insert({ ...payload, id: attemptId.current, status: "in_progress", answers: {}, marked: {}, current_index: 0, time_taken_seconds: 0 }).select("id").single();
           if (error) throw error;
           if (!data) throw new Error("Could not create the test attempt.");
           attemptId.current = data.id;
+          attemptCreated.current = true;
           return data.id;
         })();
         try { await pendingInsert.current; } finally { pendingInsert.current = null; }
       }
       if (generation !== saveGeneration.current) return;
-      const { error } = await supabase.from("test_attempts").update(payload).eq("id", attemptId.current);
+      const { error } = await supabase.from("test_attempts").update({ ...payload, question_timings: timing.snapshot() }).eq("id", attemptId.current);
       if (error) throw error;
     };
     const task = pendingSave.current.catch(() => undefined).then(save);
@@ -247,11 +258,12 @@ export function TestEngine({
         : "Could not save your progress. Please try Pause again.");
       return false;
     }
-  }, [canSave, userId, test.id, stats, sessionQs.length, mode, shuffle, current, answers, marked, guesses]);
+  }, [canSave, userId, test.id, stats, sessionQs.length, mode, shuffle, current, answers, marked, guesses, timing.clock]);
+  checkpointSave.current = () => { if (!submitted && !submitting && !pausing) void persist("in_progress"); };
 
   // Create a durable attempt on first start and immediately after every reattempt.
   useEffect(() => {
-    if (canSave && !submitted && !attemptId.current) void persist("in_progress");
+    if (canSave && !submitted && !attemptCreated.current) void persist("in_progress");
     // The latest state is used when a reattempt changes submitted back to false.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canSave, submitted]);
@@ -259,12 +271,7 @@ export function TestEngine({
   // Reset per-question timer on navigation
   useEffect(() => { qStartTime.current = Date.now(); }, [current]);
 
-  // autosave every 8s
-  useEffect(() => {
-    if (!canSave || submitted || submitting) return;
-    const t = setInterval(() => persist("in_progress"), 8000);
-    return () => clearInterval(t);
-  }, [canSave, submitted, submitting, persist]);
+  // The question clock checkpoints the existing serialized autosave every 8s.
 
   // Practice-mode immediate UI cue only; the durable bank update happens on submit
   const saveWrongQuestion = useCallback((item: EngineQuestion) => {
@@ -273,7 +280,8 @@ export function TestEngine({
   }, [canSave]);
 
   const submit = useCallback(async () => {
-    if (submitted || submittingRef.current || isReview) return;
+    if (submitted || submittingRef.current || isReview || !timing.hasLock) return;
+    timing.stop();
     submittingRef.current = true;
     setSubmitting(true);
     const timeTaken = isPractice ? elapsedRef.current : Math.round((Date.now() - startTime.current) / 1000);
@@ -286,6 +294,7 @@ export function TestEngine({
       setSubmittedAnswers({ ...answers });
       setResult({ ...final, timeTaken });
       setSubmitted(true);
+      timing.clearCache();
       if (canSave && userId) {
         const { data: past } = await supabase
           .from("test_attempts")
@@ -307,7 +316,7 @@ export function TestEngine({
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [submitted, isReview, isPractice, stats, persist, canSave, userId, test, sessionQs, answers, isPreview, onSubmit, autoRecord, marked, guesses]);
+  }, [submitted, isReview, isPractice, stats, persist, canSave, userId, test, sessionQs, answers, isPreview, onSubmit, autoRecord, marked, guesses, timing.hasLock, timing.clock]);
 
   // Practice stopwatch — no limit, no auto-submit; pauses while the tab is hidden.
   useEffect(() => {
@@ -409,13 +418,17 @@ export function TestEngine({
     setElapsed(0);
     startTime.current = Date.now();
     qStartTime.current = Date.now();
-    attemptId.current = null;
+    const nextTimingId = crypto.randomUUID();
+    attemptId.current = nextTimingId;
+    attemptCreated.current = false;
+    setTimingSessionId(nextTimingId);
     saveGeneration.current += 1;
     savedWrong.current = new Set();
   };
 
   const pause = async () => {
     if (pausing) return;
+    timing.stop();
     setPausing(true);
     const saved = await persist("in_progress");
     if (saved) onExit();
@@ -489,6 +502,8 @@ export function TestEngine({
             { label: "Grade", value: gradeFor(result.accuracy) },
           ]}
         />
+
+        <QuestionTimeAnalysis questions={sessionQs} answers={submittedAnswers} records={timing.clock.snapshot()} section={[test.subjectName, test.test_part].filter(Boolean).join(" · ")} />
 
         {userId && <TopAccuracyRanking testId={test.id} />}
 
@@ -590,6 +605,9 @@ export function TestEngine({
 
   return (
     <div className={cn("test-shell", !solution && "royal-cbt")} data-test-text-size={textSize.size}>
+      {!submitted && !timing.hasLock && <div role="dialog" aria-modal="true" aria-label="Waiting for test session" className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-6">
+        <div className="max-w-sm space-y-4 text-center"><p>This attempt is waiting for the active test session. Close the other tab to continue.</p><Button variant="outline" onClick={onExit}>Exit test</Button></div>
+      </div>}
       <TestHeader
         royal={!solution}
         navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} triggerClassName="royal-nav-trigger" /> : undefined}
@@ -700,6 +718,7 @@ export function TestEngine({
             ]} />
           </section>
         )}
+        {solution && <QuestionTimeAnalysis questions={sessionQs} answers={submittedAnswers} records={timing.clock.snapshot()} section={[test.subjectName, test.test_part].filter(Boolean).join(" · ")} />}
         {!solution && (mode === "practice" ? (
           <LivePerformancePanel
             className="md:hidden"
@@ -739,6 +758,7 @@ export function TestEngine({
             <Badge variant="secondary" className="gap-1 text-[11px]"><BookOpen className="h-3 w-3" /> Solution Mode</Badge>
           ) :
             <div className="flex flex-wrap items-center justify-end gap-1">
+              <LiveQuestionTimer clock={timing.clock} questionId={q.id} />
               <Button variant="ghost"
                 type="button"
                 onClick={toggleGuess}
