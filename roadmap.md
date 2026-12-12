@@ -1,5 +1,7 @@
 
 ## Current tasks
+- [ ] Integrate a secure Practice-only AI Teacher drawer using existing providers, question-specific conversations and separate learning time
+- [ ] Verify AI teaching, mode/ownership rejection, timer separation, resume and mobile state preservation
 - [ ] Add live, accumulated question timing with private attempt persistence and foreground/session handling
 - [ ] Add selected-attempt question time analysis and verify timing, resume, modes and mobile layouts
 - [x] Scope Royal Elite styling to active CBT only, with a collapsible navigator and compact controls

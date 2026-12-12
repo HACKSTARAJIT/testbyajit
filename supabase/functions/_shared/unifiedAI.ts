@@ -535,3 +535,59 @@ export async function unifiedFetch(init: UnifiedFetchInit): Promise<{
     };
   }
 }
+
+/** Native streaming for the in-test teacher; preserves the existing provider registry.
+ * Never replay after any provider has accepted generation or delivered content. */
+export async function* streamTeacherCompletion(body: ChatCompletionRequest, signal: AbortSignal): AsyncGenerator<string> {
+  const ordered = PROVIDERS.slice().sort((a, b) => Number(!isHealthy(a.name)) - Number(!isHealthy(b.name)));
+  for (const provider of ordered) {
+    if (provider.supports && !provider.supports(body)) continue;
+    const key = Deno.env.get(provider.envKey);
+    if (!key) continue;
+    const model = provider.mapModel(body.model ?? "", body);
+    const base = typeof provider.endpoint === "function" ? provider.endpoint(model, key) : provider.endpoint;
+    const endpoint = provider.name === "gemini" ? base.replace(":generateContent?", ":streamGenerateContent?") + "&alt=sse" : base;
+    const transformed = provider.transformBody ? provider.transformBody(body) : body;
+    const response = await fetch(endpoint, { method: "POST", signal,
+      headers: { "Content-Type": "application/json", ...(provider.auth === "query_key" ? {} : { Authorization: `Bearer ${key}` }),
+        ...(provider.extraHeaders?.(key) ?? {}) },
+      body: JSON.stringify({ ...transformed, ...(provider.auth === "query_key" ? {} : { model, stream: true }) }) });
+    if (!response.ok) {
+      await response.body?.cancel();
+      markUnhealthy(provider.name);
+      // Only explicit request rejections can fall through; ambiguous failures are not replayed.
+      if ([400, 401, 403, 404, 429].includes(response.status)) continue;
+      throw new Error("AI provider could not complete the request. Please retry explicitly.");
+    }
+    if (!response.body) throw new Error("AI provider returned no stream.");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", delivered = false;
+    const parse = (line: string) => {
+      if (!line.startsWith("data:")) return "";
+      const data = line.slice(5).trim();
+      if (!data || data === "[DONE]") return "";
+      const event = JSON.parse(data);
+      if (event.error) throw new Error("AI provider reported an error during generation.");
+      if (event.promptFeedback?.blockReason || event.candidates?.[0]?.finishReason === "SAFETY") throw new Error("The AI provider declined this request.");
+      return provider.name === "gemini"
+        ? (event.candidates?.[0]?.content?.parts ?? []).filter((part: { thought?: boolean }) => !part.thought).map((part: { text?: string }) => part.text ?? "").join("")
+        : event.choices?.[0]?.delta?.content ?? "";
+    };
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const lines = buffer.split("\n"); buffer = lines.pop() ?? "";
+        for (const line of lines) { const text = parse(line); if (text) { delivered = true; yield text; } }
+        if (done) { if (buffer) { const text = parse(buffer); if (text) { delivered = true; yield text; } } break; }
+      }
+      if (!delivered) throw new Error("AI returned an empty response. Please retry explicitly.");
+      markHealthy(provider.name);
+      void logCall({ provider: provider.name, fallback_used: provider !== ordered[0], retry_count: 0, response_time_ms: 0,
+        status: "success", error_code: null, model, feature: "ai-teacher" });
+      return;
+    } finally { await reader.cancel().catch(() => undefined); reader.releaseLock(); }
+  }
+  throw new Error("No configured AI provider is currently available. Please try again later.");
+}

@@ -333,6 +333,108 @@ export type Database = {
           },
         ]
       }
+      ai_teacher_requests: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          id: string
+          session_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          id: string
+          session_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          id?: string
+          session_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_teacher_requests_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "test_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_teacher_requests_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "ai_teacher_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_teacher_sessions: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          id: string
+          learning_ms: number
+          messages: NonNullable<Json>
+          question_id: string
+          test_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          id?: string
+          learning_ms?: number
+          messages?: NonNullable<Json>
+          question_id: string
+          test_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          id?: string
+          learning_ms?: number
+          messages?: NonNullable<Json>
+          question_id?: string
+          test_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_teacher_sessions_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "test_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_teacher_sessions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_teacher_sessions_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_intro: {
         Row: {
           created_at: string
@@ -3760,9 +3862,22 @@ export type Database = {
         Args: { _date: string; _placements: Json }
         Returns: undefined
       }
+      checkpoint_teacher_learning: {
+        Args: { p_ms: number; p_session: string; p_user: string }
+        Returns: number
+      }
       claim_mock_classification_job: {
         Args: { _job_id: string; _lease_seconds?: number; _lease_token: string }
         Returns: boolean
+      }
+      claim_teacher_request: {
+        Args: {
+          p_attempt: string
+          p_id: string
+          p_session: string
+          p_user: string
+        }
+        Returns: string
       }
       complete_mock_classification_item: {
         Args: {
