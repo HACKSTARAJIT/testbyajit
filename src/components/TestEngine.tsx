@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { adjacentSolutionIndex, solutionIndices, solutionStatus, type SolutionFilter } from "@/lib/solutionFilters";
 import { CELEBRATION_DURATION, useAnswerCelebration } from "@/hooks/useAnswerCelebration";
 import { SubmitTestDialog } from "@/components/test-ui/SubmitTestDialog";
+import { AITeacherDrawer } from "@/components/test-ui/AITeacherDrawer";
+import "@/components/test-ui/ai-teacher.css";
 import { useQuestionTiming } from "@/hooks/useQuestionTiming";
 import { LiveQuestionTimer, QuestionTimeAnalysis } from "@/components/test-ui/QuestionTimeIntelligence";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
@@ -148,6 +150,7 @@ export function TestEngine({
   const [pausing, setPausing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [aiHelpOpen, setAIHelpOpen] = useState(false);
   const submittingRef = useRef(false);
   const savedWrong = useRef<Set<string>>(new Set());
   // Completed attempts of this test (oldest first) — each row is one attempt's history.
@@ -180,7 +183,7 @@ export function TestEngine({
   const q = sessionQs[current];
   const checkpointSave = useRef<() => void>(() => undefined);
   const timing = useQuestionTiming({ sessionId: timingSessionId, userId, questionId: q?.id,
-    enabled: !submitted && !submitting && !pausing,
+    enabled: !submitted && !submitting && !pausing && !aiHelpOpen,
     initial: reviewAttempt?.question_timings ?? resume?.question_timings,
     onCheckpoint: () => checkpointSave.current() });
   const celebration = useAnswerCelebration(q?.id, isPractice && !submitted);
@@ -282,6 +285,7 @@ export function TestEngine({
   const submit = useCallback(async () => {
     if (submitted || submittingRef.current || isReview || !timing.hasLock) return;
     timing.stop();
+    setAIHelpOpen(false);
     submittingRef.current = true;
     setSubmitting(true);
     const timeTaken = isPractice ? elapsedRef.current : Math.round((Date.now() - startTime.current) / 1000);
@@ -358,6 +362,7 @@ export function TestEngine({
     if (submitted && !solution) return;
     if (solution && filteredIndices.length === 0) return;
     const handleKey = (event: KeyboardEvent) => {
+      if (aiHelpOpen) return;
       const target = event.target as HTMLElement | null;
       if (target?.matches("input, textarea, select, [contenteditable='true']") || target?.closest("[role=dialog]")) return;
       if (event.key === "ArrowLeft" && previousIndex !== undefined) { event.preventDefault(); setCurrent(previousIndex); }
@@ -370,7 +375,7 @@ export function TestEngine({
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [submitted, solution, current, sessionQs.length, q.id, mode, revealed, optionOrder, guessArmed, previousIndex, nextIndex, filteredIndices.length]);
+  }, [submitted, solution, current, sessionQs.length, q.id, mode, revealed, optionOrder, guessArmed, previousIndex, nextIndex, filteredIndices.length, aiHelpOpen]);
 
   const toggleGuess = () =>
     setGuessArmed((g) => {
@@ -390,6 +395,7 @@ export function TestEngine({
   const goto = (i: number) => { if (!solution || filteredIndices.includes(i)) setCurrent(i); };
 
   const retry = (onlyIncorrect: boolean) => {
+    setAIHelpOpen(false);
     const base = onlyIncorrect
       ? questions.filter((item) => answers[item.id] !== item.correct_option)
       : questions;
@@ -759,6 +765,11 @@ export function TestEngine({
           ) :
             <div className="flex flex-wrap items-center justify-end gap-1">
               <LiveQuestionTimer clock={timing.clock} questionId={q.id} />
+              {isPractice && <Button variant="outline" className="min-h-11 gap-1.5 px-2.5 text-xs" aria-label="AI Help" title="AI Help"
+                disabled={pausing || submitting || !timing.hasLock}
+                onClick={() => { clearTimeout(autoAdvance.current); timing.stop(); setAIHelpOpen(true); }}>
+                <Brain className="h-4 w-4" /> AI HELP
+              </Button>}
               <Button variant="ghost"
                 type="button"
                 onClick={toggleGuess}
@@ -940,6 +951,9 @@ export function TestEngine({
         marked={Object.values(marked).filter(Boolean).length}
         time={formatAttemptTime(isPractice ? elapsed : secondsLeft)} timeLabel={isPractice ? "Time Taken" : "Time Left"}
         submitting={submitting} onSubmit={() => { void submit(); }} />
+      {isPractice && !submitted && aiHelpOpen && <AITeacherDrawer key={`${timingSessionId}:${q.id}`} open={aiHelpOpen} onOpenChange={setAIHelpOpen}
+        attemptId={timingSessionId} questionId={q.id} questionNumber={current + 1} subject={test.subjectName || test.test_part}
+        userId={userId} active={!submitting && !pausing && timing.hasLock} ready={() => persist("in_progress")} />}
     </div>
   );
 }

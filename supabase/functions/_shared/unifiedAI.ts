@@ -555,9 +555,11 @@ export async function* streamTeacherCompletion(body: ChatCompletionRequest, sign
     if (!response.ok) {
       await response.body?.cancel();
       markUnhealthy(provider.name);
+      void logCall({ provider: provider.name, fallback_used: provider !== ordered[0], retry_count: 0, response_time_ms: 0,
+        status: "failed", error_code: `http_${response.status}`, model, feature: "ai-teacher" });
       // Only explicit request rejections can fall through; ambiguous failures are not replayed.
       if ([400, 401, 403, 404, 429].includes(response.status)) continue;
-      throw new Error("AI provider could not complete the request. Please retry explicitly.");
+      throw new Error(`AI provider could not complete the request (HTTP ${response.status}). Please retry explicitly.`);
     }
     if (!response.body) throw new Error("AI provider returned no stream.");
     const reader = response.body.getReader();

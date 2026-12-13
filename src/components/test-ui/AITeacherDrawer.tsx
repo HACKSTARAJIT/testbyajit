@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 import { Brain, Send, Square, Copy, RotateCcw, Trash2, Clock3, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { askTeacher, teacherOperation, TeacherSession, TEACHER_ACTIONS, type TeacherAction, type TeacherMessage, type TeacherExercise } from '@/lib/aiTeacher';
+import { askTeacher, teacherOperation, readTeacherSession, TEACHER_ACTIONS, type TeacherAction, type TeacherMessage, type TeacherExercise } from '@/lib/aiTeacher';
 import { QuestionTimingClock, formatQuestionTime, readQuestionTimings } from '@/lib/questionTiming';
 
 const Markdown = memo(({text}:{text:string})=><div className="teacher-markdown text-sm leading-7"><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{text.replace(/\\\(/g,'$').replace(/\\\)/g,'$').replace(/\\\[/g,'$$').replace(/\\\]/g,'$$')}</ReactMarkdown></div>);
@@ -44,7 +44,7 @@ export function AITeacherDrawer({open,onOpenChange,attemptId,questionId,question
  const load=async()=>{
   setLoading(true);setError('');
   try {if (!userId) throw new Error('Sign in to use AI Teacher.');if (!await ready()) throw new Error('Your test progress could not be saved. Please try again.');
-   const session=TeacherSession.parse(await teacherOperation(context,'load'));
+   const session=readTeacherSession(await teacherOperation(context,'load'));
    clock.restore({[questionId]:{milliseconds:session.learningMs,visits:0}});
    setMessages(session.messages);setRequestCount(session.requestCount??0);setLoaded(true);
   }catch(e){setError(e instanceof Error?e.message:'Could not load AI Teacher.');}finally{setLoading(false);}
@@ -74,7 +74,7 @@ export function AITeacherDrawer({open,onOpenChange,attemptId,questionId,question
   setMessages(current=>[...current,userMessage]);let streamed='',received=false;
   try {await askTeacher(context,input,controller.signal,event=>{
    if(event.type==='delta'&&event.text){streamed+=event.text;setPartial(streamed);}
-   if(event.type==='message'&&event.message){received=true;setMessages(current=>[...current,event.message as TeacherMessage]);setPartial('');}
+   if(event.type==='message'&&event.message){received=true;const message=event.message;setMessages(current=>[...current,message]);setPartial('');}
    if(event.type==='error') setError(event.error??'AI response failed.');
   });setRequestCount(count=>count+1);
   }catch(e){if(controller.signal.aborted)setError('Generation stopped.');else setError(e instanceof Error?e.message:'AI response failed.');

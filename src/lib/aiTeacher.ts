@@ -8,6 +8,16 @@ export type TeacherContext = {attemptId:string;questionId:string};
 const Exercise = z.object({question:z.string(),options:z.array(z.string()).length(4),answer:z.number().int().min(0).max(3),explanation:z.string()});
 const Message = z.object({id:z.string(),role:z.enum(['user','assistant']),content:z.string(),exercise:Exercise.optional(),stopped:z.boolean().optional()});
 export const TeacherSession = z.object({messages:z.array(Message),learningMs:z.number().nonnegative(),requestCount:z.number().optional()});
+export function readTeacherSession(value:unknown):{messages:TeacherMessage[];learningMs:number;requestCount:number} {
+ const session=TeacherSession.parse(value);
+ return {learningMs:session.learningMs??0,requestCount:session.requestCount??0,messages:session.messages.map(message=>{
+  if(typeof message.id!=='string'||!message.role||typeof message.content!=='string')throw new Error('Invalid teacher conversation.');
+  const e=message.exercise;
+  const exercise=e&&typeof e.question==='string'&&e.options&&typeof e.answer==='number'&&typeof e.explanation==='string'
+   ?{question:e.question,options:e.options,answer:e.answer,explanation:e.explanation}:undefined;
+  return {id:message.id,role:message.role,content:message.content,exercise,stopped:message.stopped};
+ })};
+}
 export async function teacherOperation(context:TeacherContext, operation:'load'|'clear'|'checkpoint', learningMs?:number) {
  const {data,error} = await supabase.functions.invoke('ai-teacher',{body:{...context,operation,learningMs:learningMs===undefined?undefined:Math.floor(learningMs)}});
  if (error) {
