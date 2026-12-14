@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { teacherAccess } from '../../supabase/functions/_shared/teacherPolicy';
 import { TestEngine } from '@/components/TestEngine';
+import { AITeacherDrawer } from '@/components/test-ui/AITeacherDrawer';
 import { teacherOperation, askTeacher } from '@/lib/aiTeacher';
 vi.mock('@/integrations/supabase/client',()=>({supabase:{from:vi.fn()}}));
 vi.mock('@/components/test-ui/TopAccuracyRanking',()=>({TopAccuracyRanking:()=>null}));
@@ -21,6 +22,36 @@ describe('AI Teacher server access rules',()=>{
 const questions=[1,2].map(n=>({id:`q${n}`,question_text:`Question content ${n}`,option_a:'Alpha',option_b:'Beta',option_c:'Gamma',option_d:'Delta',correct_option:'A'}));
 function engine(mode:'practice'|'exam') {return <MemoryRouter><TestEngine test={{id:'test',title:'Teacher test'}} questions={questions} mode={mode} userId="owner" isPreview saveAttempt={false} autoRecord={false} onExit={vi.fn()}/></MemoryRouter>;}
 describe('AI Teacher live test integration',()=>{
+ it('excludes background time from learning and saves only active drawer segments',async()=>{
+  let now=0;vi.spyOn(performance,'now').mockImplementation(()=>now);
+  const visibility=vi.spyOn(document,'visibilityState','get').mockReturnValue('visible');
+  Element.prototype.scrollIntoView=vi.fn();
+  vi.mocked(teacherOperation).mockImplementation(async()=>({messages:[],learningMs:0,requestCount:0}));
+  const props={attemptId:'attempt',questionId:'q1',questionNumber:1,userId:'owner',active:true,ready:async()=>true,onOpenChange:vi.fn()};
+  const {rerender}=render(<AITeacherDrawer {...props} open/>);
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Give Me a Hint'})).toBeEnabled());
+  now=5000;visibility.mockReturnValue('hidden');fireEvent(document,new Event('visibilitychange'));
+  expect(screen.getByRole('timer',{name:'AI learning time'})).toHaveTextContent('00:05');
+  now=35000;visibility.mockReturnValue('visible');fireEvent(document,new Event('visibilitychange'));
+  now=45000;rerender(<AITeacherDrawer {...props} open={false}/>);
+  expect(vi.mocked(teacherOperation).mock.calls.some(([,operation,ms])=>operation==='checkpoint'&&ms===15000)).toBe(true);
+ });
+ it('stops generation explicitly and preserves its partial explanation',async()=>{
+  Element.prototype.scrollIntoView=vi.fn();
+  vi.mocked(teacherOperation).mockImplementation(async()=>({messages:[],learningMs:0,requestCount:0}));
+  vi.mocked(askTeacher).mockImplementation(async(_context,_input,signal,event)=>{
+   event({type:'delta',text:'Partial conceptual explanation'});
+   await new Promise<void>((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new Error('Stopped')),{once:true}));
+  });
+  render(<AITeacherDrawer open attemptId="attempt" questionId="q1" questionNumber={1} userId="owner" active ready={async()=>true} onOpenChange={vi.fn()}/>);
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Give Me a Hint'})).toBeEnabled());
+  fireEvent.click(screen.getByRole('button',{name:'Give Me a Hint'}));
+  await screen.findByText('Partial conceptual explanation');
+  fireEvent.click(screen.getByRole('button',{name:'Stop generation'}));
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'Stop generation'})).not.toBeInTheDocument());
+  expect(screen.getByText('Partial conceptual explanation')).toBeInTheDocument();
+  expect(screen.getByText('Partial response')).toBeInTheDocument();
+ });
  it('is unavailable in Exam Mode without changing the countdown',async()=>{
   render(engine('exam'));
   await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Waiting for test session'})).not.toBeInTheDocument());

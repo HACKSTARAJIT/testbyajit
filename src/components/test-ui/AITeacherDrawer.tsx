@@ -9,7 +9,8 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/
 import { askTeacher, teacherOperation, readTeacherSession, TEACHER_ACTIONS, type TeacherAction, type TeacherMessage, type TeacherExercise } from '@/lib/aiTeacher';
 import { QuestionTimingClock, formatQuestionTime, readQuestionTimings } from '@/lib/questionTiming';
 
-const Markdown = memo(({text}:{text:string})=><div className="teacher-markdown text-sm leading-7"><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{text.replace(/\\\(/g,'$').replace(/\\\)/g,'$').replace(/\\\[/g,'$$').replace(/\\\]/g,'$$')}</ReactMarkdown></div>);
+const Markdown = memo(({text}:{text:string})=><div className="teacher-markdown text-sm leading-7"><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}
+ components={{a:({children})=><span>{children}</span>,img:({alt})=><span>{alt || 'Diagram'}</span>}}>{text.replace(/\\\(/g,'$').replace(/\\\)/g,'$').replace(/\\\[/g,'$$').replace(/\\\]/g,'$$')}</ReactMarkdown></div>);
 function Exercise({exercise}:{exercise:TeacherExercise}) {
  const [selected,setSelected]=useState<number|null>(null),[revealed,setRevealed]=useState(false);
  return <div className="space-y-3 border-t border-border pt-3"><Markdown text={exercise.question}/>

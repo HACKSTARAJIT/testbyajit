@@ -379,6 +379,7 @@ export type Database = {
       ai_teacher_sessions: {
         Row: {
           attempt_id: string
+          conversation_version: number
           created_at: string
           id: string
           learning_ms: number
@@ -391,6 +392,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempt_id: string
+          conversation_version?: number
           created_at?: string
           id?: string
           learning_ms?: number
@@ -402,6 +404,7 @@ export type Database = {
         }
         Update: {
           attempt_id?: string
+          conversation_version?: number
           created_at?: string
           id?: string
           learning_ms?: number

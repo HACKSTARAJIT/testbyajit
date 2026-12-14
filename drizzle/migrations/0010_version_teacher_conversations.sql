@@ -1,0 +1,1 @@
+ALTER TABLE public.ai_teacher_sessions ADD COLUMN conversation_version bigint NOT NULL DEFAULT 0;

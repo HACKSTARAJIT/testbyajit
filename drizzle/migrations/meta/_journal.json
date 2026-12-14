@@ -71,6 +71,13 @@
       "when": 1797057916461,
       "tag": "0009_private_practice_ai_teacher",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797225434291,
+      "tag": "0010_version_teacher_conversations",
+      "breakpoints": true
     }
   ]
 }

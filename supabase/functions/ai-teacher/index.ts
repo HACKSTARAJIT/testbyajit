@@ -55,8 +55,9 @@ Deno.serve(async (req) => {
   if (input.operation === 'clear') {
    const {count} = await admin.from('ai_teacher_requests').select('id',{count:'exact',head:true}).eq('session_id',session.id).eq('status','generating').gt('created_at',new Date(Date.now()-600000).toISOString());
    if (count) return json({error:'Stop the current response before clearing this conversation.'},409);
-   const {error} = await admin.from('ai_teacher_sessions').update({messages:[]}).eq('id',session.id).eq('user_id',user.id);
-   return error ? json({error:'Could not clear the conversation.'},500) : json({messages:[],learningMs:session.learning_ms});
+   const {data:cleared,error} = await admin.from('ai_teacher_sessions').update({messages:[],conversation_version:session.conversation_version+1})
+    .eq('id',session.id).eq('user_id',user.id).eq('conversation_version',session.conversation_version).select('id').maybeSingle();
+   return error || !cleared ? json({error:'The conversation changed. Reopen AI Help and try again.'},409) : json({messages:[],learningMs:session.learning_ms});
   }
   if (!input.requestId || (!input.message && !input.action)) return json({error:'Choose a teaching action or enter a question.'},400);
   const {data:claim,error:claimError} = await admin.rpc('claim_teacher_request',{p_id:input.requestId,p_user:user.id,p_session:session.id,p_attempt:input.attemptId});
@@ -67,8 +68,10 @@ Deno.serve(async (req) => {
   const history: Message[] = Array.isArray(session.messages) ? session.messages : [];
   const userMessage: Message = {id:input.requestId,role:'user',content:text};
   const conversation = [...history,userMessage].slice(-40);
-  const {error:startError} = await admin.from('ai_teacher_sessions').update({messages:conversation}).eq('id',session.id);
-  if (startError) { await admin.from('ai_teacher_requests').update({status:'failed'}).eq('id',input.requestId); return json({error:'Could not save the conversation.'},500); }
+  const conversationVersion=Number(session.conversation_version)+1;
+  const {data:started,error:startError} = await admin.from('ai_teacher_sessions').update({messages:conversation,conversation_version:conversationVersion})
+   .eq('id',session.id).eq('conversation_version',session.conversation_version).select('id').maybeSingle();
+  if (startError || !started) { await admin.from('ai_teacher_requests').update({status:'failed'}).eq('id',input.requestId); return json({error:'The conversation changed. Reopen AI Help before asking again.'},409); }
   const controller = new AbortController();
   req.signal.addEventListener('abort',()=>controller.abort(),{once:true});
   const context = JSON.stringify({exam:test.title,section:test.test_part,question:question.question_text,
@@ -108,9 +111,9 @@ Deno.serve(async (req) => {
      emit({type:'error',error:status==='stopped'?'Generation stopped.':error instanceof Error?error.message:'AI could not complete this response.'}); }
     if (content && (input.action!=='similar' || exercise)) {
      const answer:Message={id:crypto.randomUUID(),role:'assistant',content,...(exercise?{exercise}:{}),...(status!=='completed'?{stopped:true}:{})};
-     const {error} = await admin.from('ai_teacher_sessions').update({messages:[...conversation,answer].slice(-40)})
-      .eq('id',session.id).eq('messages',JSON.stringify(conversation));
-     if (error) emit({type:'error',error:'Response received, but conversation could not be saved.'});
+     const {data:saved,error} = await admin.from('ai_teacher_sessions').update({messages:[...conversation,answer].slice(-40),conversation_version:conversationVersion+1})
+      .eq('id',session.id).eq('conversation_version',conversationVersion).select('id').maybeSingle();
+     if (error || !saved) {status='failed';emit({type:'error',error:'Response received, but conversation could not be saved. Reopen AI Help to check the saved conversation.'});}
      else emit({type:'message',message:answer});
     }
     await admin.from('ai_teacher_requests').update({status}).eq('id',input.requestId);
