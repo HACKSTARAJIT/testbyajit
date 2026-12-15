@@ -18,3 +18,4 @@
 - Hold a browser session lock per attempt while timing, and cache only cumulative durations (never segment timestamps); this prevents same-browser double counting and excludes time between sessions.
 - Keep AI Teacher in the mounted Practice engine, validating owner, active mode and question membership on the server; isolated teacher sessions and native streams reuse the provider registry without exposing Exam answers.
 - Pause the existing question clock while the teacher is open and use the same monotonic clock class for separate learning checkpoints; assistance never changes scores, answers or the overall timer.
+- Version teacher conversation writes independently of learning checkpoints; stale responses must not undo Clear or silently fail to persist.
