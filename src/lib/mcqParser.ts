@@ -1,3 +1,4 @@
+import { isUniversalFormat, parseUniversalBatch } from './universalQuestionFormat';
 export interface ParsedQuestion {
   question: string;
   option_a: string;
@@ -28,6 +29,7 @@ function normalizeCorrect(raw: string): ParsedQuestion["correct_option"] {
  * Preserves the original order and supports very large inputs.
  */
 export function parseMCQs(text: string): ParsedQuestion[] {
+  if (isUniversalFormat(text)) return parseUniversalBatch(text).questions;
   const rawLines = text
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")

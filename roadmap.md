@@ -1,5 +1,8 @@
 
 ## Current tasks
+- [ ] Add optional universal content/shared material data without rewriting existing records
+- [ ] Build common mixed-content renderer, structured editor and synchronized bulk template/prompt
+- [ ] Verify an isolated GK/Maths/Statistics/Geometry/DI pilot in all test modes and mobile; retain old workflows
 - [x] Integrate a secure Practice-only AI Teacher drawer using existing providers, question-specific conversations and separate learning time
 - [x] Verify AI teaching, mode/ownership rejection, timer separation, resume and mobile state preservation
 - [x] Add live, accumulated question timing with private attempt persistence and foreground/session handling

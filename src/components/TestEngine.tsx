@@ -1,3 +1,5 @@
+import { QuestionContentRenderer } from '@/components/question-content/QuestionContentRenderer';
+import { type QuestionContent, type SharedMaterial } from '@/lib/questionContent';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +40,9 @@ import {
 export type EngineQuestion = {
   id: string;
   question_text: string;
+  content?: QuestionContent | null;
+  group_id?: string | null;
+  shared_material?: SharedMaterial | null;
   option_a: string;
   option_b: string;
   option_c: string;
@@ -760,6 +765,8 @@ export function TestEngine({
           index={current + 1}
           meta={[test.subjectName, test.test_part]}
           question={q.question_text}
+          blocks={q.content?.question}
+          sharedMaterial={q.shared_material}
           actions={solution ? (
             <Badge variant="secondary" className="gap-1 text-[11px]"><BookOpen className="h-3 w-3" /> Solution Mode</Badge>
           ) :
@@ -826,6 +833,7 @@ export function TestEngine({
                 key={L}
                 letter={LETTERS[oi]}
                 text={val}
+                blocks={q.content?.options?.[L]}
                 state={state}
                 answerLabel={solution ? isCorrect ? selected ? "Your answer · Correct" : "Correct answer" : selected ? "Your answer · Incorrect" : undefined : undefined}
                 reaction={!solution && selected && celebration.reaction ? (celebration.reaction.correct ? "correct" : "wrong") : undefined}
@@ -847,10 +855,10 @@ export function TestEngine({
               </p>
               <p><b>Correct answer:</b> ✅ {displayLetter(orderFor(q.id), q.correct_option)}</p>
             </div>
-            {q.explanation && (
+            {(q.explanation || q.content?.explanation?.length) && (
               <div className="rounded-md border bg-muted/50 p-3 test-supporting-content">
                 <p className="mb-1 font-semibold">💡 Explanation</p>
-                <p className="whitespace-pre-wrap text-muted-foreground">{q.explanation}</p>
+                <QuestionContentRenderer blocks={q.content?.explanation} fallback={q.explanation} />
               </div>
             )}
             {history.length > 1 && (
@@ -880,6 +888,7 @@ export function TestEngine({
             yourOption={answers[q.id] ? displayLetter(orderFor(q.id), answers[q.id]) : answers[q.id]}
 
             explanation={q.explanation}
+            explanationBlocks={q.content?.explanation}
             aiInsight={buildInsight({
               correct: answers[q.id] === q.correct_option,
               subject: test.subjectName,
