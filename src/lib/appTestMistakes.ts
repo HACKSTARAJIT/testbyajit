@@ -1,5 +1,3 @@
-import { hydrateQuestionMaterials } from './questionMaterials';
-import { readQuestionContent, type QuestionContent, type SharedMaterial } from './questionContent';
 import { supabase } from "@/integrations/supabase/client";
 import type { PracticeQuestion } from "@/lib/revisionPractice";
 
@@ -227,13 +225,12 @@ export async function loadTestPracticeQuestions(
 
   const { data: qs } = await supabase
     .from("questions")
-    .select("id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, topic, content, group_id")
+    .select("id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, topic")
     .in("id", ids);
 
   const meta = new Map(rows.filter((r) => r.question_id).map((r) => [r.question_id as string, r]));
-  return (await hydrateQuestionMaterials((qs as any[]) ?? [])).map((q: any) => ({
+  return ((qs as any[]) ?? []).map((q) => ({
     id: q.id,
-    content: readQuestionContent(q.content), group_id: q.group_id, shared_material: q.shared_material,
     question_text: q.question_text,
     option_a: q.option_a,
     option_b: q.option_b,

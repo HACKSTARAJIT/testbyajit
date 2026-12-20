@@ -621,8 +621,6 @@ export function PracticeRunner({
           index={idx + 1}
           meta={[subject, q.chapter, q.topic]}
           question={q.question_text}
-          blocks={q.content?.question}
-          sharedMaterial={q.shared_material}
         >
           {orderFor(q.id).map((L, oi) => {
             const val = (q as any)[`option_${L.toLowerCase()}`] as string | null;
@@ -637,7 +635,6 @@ export function PracticeRunner({
                 key={L}
                 letter={LETTERS[oi]}
                 text={val}
-                blocks={q.content?.options?.[L]}
                 state={state as any}
                 reaction={isMine && celebration.reaction ? (celebration.reaction.correct ? "correct" : "wrong") : undefined}
                 disabled={revealed}
@@ -654,7 +651,6 @@ export function PracticeRunner({
             yourOption={picked ? displayLetter(orderFor(q.id), picked) : picked}
 
             explanation={q.explanation}
-            explanationBlocks={q.content?.explanation}
             aiInsight={buildInsight({
               correct: isCorrect, topic: q.topic, chapter: q.chapter, subject,
             })}

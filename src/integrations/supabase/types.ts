@@ -2186,45 +2186,6 @@ export type Database = {
         }
         Relationships: []
       }
-      question_groups: {
-        Row: {
-          content: NonNullable<Json>
-          created_at: string
-          id: string
-          sort_order: number
-          test_id: string
-          title: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          content?: NonNullable<Json>
-          created_at?: string
-          id?: string
-          sort_order?: number
-          test_id: string
-          title?: string | null
-          updated_at?: string
-        }
-        Update: {
-          content?: NonNullable<Json>
-          created_at?: string
-          id?: string
-          sort_order?: number
-          test_id?: string
-          title?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "question_groups_test_id_fkey"
-            columns: ["test_id"]
-            isOneToOne: false
-            referencedRelation: "tests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       question_similarity_reports: {
         Row: {
           admin_status: string
@@ -2288,7 +2249,6 @@ export type Database = {
           chapter_id: string | null
           complexity_score: number | null
           concept: string | null
-          content: Json | null
           content_hash: string | null
           correct_option: string
           created_at: string
@@ -2299,7 +2259,6 @@ export type Database = {
           exam_level: string | null
           expected_time_seconds: number | null
           explanation: string | null
-          group_id: string | null
           id: string
           importance: string | null
           marks: number
@@ -2329,7 +2288,6 @@ export type Database = {
           chapter_id?: string | null
           complexity_score?: number | null
           concept?: string | null
-          content?: Json | null
           content_hash?: string | null
           correct_option: string
           created_at?: string
@@ -2340,7 +2298,6 @@ export type Database = {
           exam_level?: string | null
           expected_time_seconds?: number | null
           explanation?: string | null
-          group_id?: string | null
           id?: string
           importance?: string | null
           marks?: number
@@ -2369,7 +2326,6 @@ export type Database = {
           chapter_id?: string | null
           complexity_score?: number | null
           concept?: string | null
-          content?: Json | null
           content_hash?: string | null
           correct_option?: string
           created_at?: string
@@ -2380,7 +2336,6 @@ export type Database = {
           exam_level?: string | null
           expected_time_seconds?: number | null
           explanation?: string | null
-          group_id?: string | null
           id?: string
           importance?: string | null
           marks?: number
@@ -2404,13 +2359,6 @@ export type Database = {
             columns: ["chapter_id"]
             isOneToOne: false
             referencedRelation: "chapters"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "questions_group_id_fkey"
-            columns: ["group_id"]
-            isOneToOne: false
-            referencedRelation: "question_groups"
             referencedColumns: ["id"]
           },
           {
@@ -4000,10 +3948,6 @@ export type Database = {
       save_cgl_day_review: {
         Args: { _date: string; _review: Json }
         Returns: undefined
-      }
-      save_universal_pilot: {
-        Args: { _groups: Json; _questions: Json; _test: Json; _test_id: string }
-        Returns: string
       }
       spaced_revision_question: {
         Args: { _reveal?: boolean; _schedule_id: string }

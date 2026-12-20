@@ -1,5 +1,3 @@
-import { QuestionContentRenderer } from '@/components/question-content/QuestionContentRenderer';
-import { type SharedMaterial } from '@/lib/questionContent';
 import { ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -245,14 +243,12 @@ export function LivePerformancePanel({ stats, className }: { stats: LiveStats; c
 
 /* ------------------------------ Question card ------------------------------ */
 export function QuestionCard({
-  index, meta, difficulty, question, children, actions, blocks, sharedMaterial,
+  index, meta, difficulty, question, children, actions,
 }: {
   index: number;
   meta?: Array<string | null | undefined>;
   difficulty?: string | null;
   question: string;
-  blocks?: unknown;
-  sharedMaterial?: SharedMaterial | null;
   children: ReactNode;
   actions?: ReactNode;
 }) {
@@ -276,8 +272,7 @@ export function QuestionCard({
         )}
         {actions && <div className="ml-auto max-w-full">{actions}</div>}
       </div>
-      {sharedMaterial && <aside className="mb-4 rounded border bg-muted/30 p-3 test-supporting-content" aria-label="Shared material"><p className="mb-2 text-sm font-medium">{sharedMaterial.title || "Shared material"}</p><QuestionContentRenderer blocks={sharedMaterial.content} /></aside>}
-      <div className="test-question-text break-words font-semibold"><QuestionContentRenderer blocks={blocks} fallback={question} /></div>
+      <p className="test-question-text break-words font-semibold">{question}</p>
       <div className="test-supporting-content mt-5 space-y-3">{children}</div>
     </section>
 
@@ -295,11 +290,10 @@ export function difficultyStars(d?: string | null) {
 
 /* --------------------------------- Option --------------------------------- */
 export function OptionCard({
-  letter, text, state, onClick, disabled, reaction, answerLabel, blocks,
+  letter, text, state, onClick, disabled, reaction, answerLabel,
 }: {
   letter: string;
   text: string;
-  blocks?: unknown;
   state: "idle" | "selected" | "correct" | "wrong" | "dim" | "answer";
   onClick?: () => void;
   disabled?: boolean;
@@ -338,7 +332,7 @@ export function OptionCard({
         {letter}
       </span>
 
-      <span className="min-w-0 flex-1"><span className="test-option-text block break-words"><QuestionContentRenderer blocks={blocks} fallback={text} /></span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-warning" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="test-option-text block break-words">{text}</span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-warning" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
       {state === "answer" && <CheckCircle2 className="h-5 w-5 shrink-0 text-warning" />}
       {state === "correct" && <CheckCircle2 className="answer-status-icon h-5 w-5 shrink-0 text-success" />}
       {state === "wrong" && <XCircle className="answer-status-icon h-5 w-5 shrink-0 text-destructive" />}
@@ -383,13 +377,12 @@ export function InsightCard({
 
 /* --------------------------- Answer feedback stack ------------------------- */
 export function AnswerFeedback({
-  correct, correctOption, yourOption, explanation, trick, concept, memoryTip, aiInsight, extra, explanationBlocks,
+  correct, correctOption, yourOption, explanation, trick, concept, memoryTip, aiInsight, extra,
 }: {
   correct: boolean;
   correctOption?: string | null;
   yourOption?: string | null;
   explanation?: string | null;
-  explanationBlocks?: unknown;
   trick?: string | null;
   concept?: string | null;
   memoryTip?: string | null;
@@ -411,8 +404,8 @@ export function AnswerFeedback({
           {yourOption ? `Your answer: ${yourOption} · ` : ""}Correct: {correctOption || "—"}
         </span>
       </div>
-      {(explanation || explanationBlocks) && (
-        <InsightCard icon={Lightbulb} title="Explanation" defaultOpen><QuestionContentRenderer blocks={explanationBlocks} fallback={explanation} /></InsightCard>
+      {explanation && (
+        <InsightCard icon={Lightbulb} title="Explanation" defaultOpen>{explanation}</InsightCard>
       )}
       {trick && <InsightCard icon={Zap} title="Shortcut Trick" tone="warning">{trick}</InsightCard>}
       {concept && <InsightCard icon={Sparkles} title="Important Concept">{concept}</InsightCard>}

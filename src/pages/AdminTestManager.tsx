@@ -1,10 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
-import { StructuredQuestionEditor } from '@/components/question-content/StructuredQuestionEditor';
-import { QuestionCard, OptionCard, AnswerFeedback } from '@/components/test-ui/PremiumTestUI';
-import { contentFromPlain, blocksText, validateContent, readQuestionContent, type QuestionContent, type SharedMaterial } from '@/lib/questionContent';
-import { hydrateQuestionMaterials } from '@/lib/questionMaterials';
-import { saveUniversalPilot } from '@/lib/saveUniversalPilot';
-import { QuestionGroupManager } from '@/components/question-content/QuestionGroupManager';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,9 +38,6 @@ type Test = {
 type Question = {
   id: string; test_id: string; sort_order: number;
   question_text: string;
-  content?: QuestionContent | null;
-  group_id?: string | null;
-  shared_material?: SharedMaterial | null;
   option_a: string; option_b: string; option_c: string; option_d: string;
   correct_option: string;
   explanation: string | null;
@@ -139,15 +129,6 @@ function TestList() {
 
   async function duplicateTest(t: Test) {
     const { data: srcQ } = await supabase.from("questions").select("*").eq("test_id", t.id).order("sort_order");
-    if (srcQ?.some(q => q.content || q.group_id)) {
-      try {
-        const { data: sourceGroups, error: gError } = await supabase.from("question_groups").select("id,title,content").eq("test_id",t.id);
-        if (gError) throw gError;
-        await saveUniversalPilot({title:`${t.title} (Copy)`,subject_id:t.subject_id,chapter_id:t.chapter_id,duration_minutes:t.duration_minutes,total_marks:t.total_marks || srcQ.length,per_question_marks:srcQ[0]?.marks || 1},srcQ.map(q => ({question:q.question_text,option_a:q.option_a,option_b:q.option_b,option_c:q.option_c,option_d:q.option_d,correct_option:q.correct_option as any,explanation:q.explanation || "",content:readQuestionContent(q.content) || contentFromPlain(q),group_key:q.group_id || undefined})),(sourceGroups || []).map(g => ({key:g.id,title:g.title || "Shared material",content:g.content as any})));
-        toast.success("Universal test duplicated as an unpublished pilot"); load();
-      } catch(e:any) {toast.error(e.message);}
-      return;
-    }
     const { data: newTest, error } = await supabase.from("tests").insert({
       title: `${t.title} (Copy)`, description: t.description,
       subject_id: t.subject_id, chapter_id: t.chapter_id,
@@ -330,8 +311,7 @@ function TestEditor({ testId }: { testId: string }) {
       supabase.from("subjects").select("id,name").order("name"),
       supabase.from("chapters").select("id,name,subject_id").order("name"),
     ]);
-    setTest(t as any);
-    try { setQuestions(await hydrateQuestionMaterials(((qs as any[]) ?? []).map(q => ({...q,content:readQuestionContent(q.content)})))); } catch(e:any) {toast.error(e.message);setQuestions([]);}
+    setTest(t as any); setQuestions((qs as any) ?? []);
     setSubjects((subs as any) ?? []); setChapters((chaps as any) ?? []);
     setLoading(false);
   }, [testId]);
@@ -368,8 +348,6 @@ function TestEditor({ testId }: { testId: string }) {
   }
 
   async function saveQuestion(orig: Question, updated: Partial<Question>) {
-    const { shared_material: _shared, ...persisted } = updated;
-    updated = persisted;
     const validation = validateQuestion({ ...orig, ...updated });
     if (validation.blocking.length) {
       toast.error(validation.blocking.join(" • "));
@@ -541,8 +519,6 @@ function TestEditor({ testId }: { testId: string }) {
         <Checkbox checked={selected.size === filtered.length && filtered.length > 0} onCheckedChange={selectAll} />
         <span>Select all ({filtered.length} shown / {questions.length} total)</span>
       </div>
-
-      <QuestionGroupManager testId={testId} onSaved={load} />
 
       {/* Questions list */}
       <div className="space-y-2">
@@ -749,7 +725,7 @@ function QuestionEditForm({
 }) {
   return (
     <div className="space-y-2">
-      {form.content ? <StructuredQuestionEditor testId={form.test_id} value={form.content} onChange={content => setForm({...form,content,question_text:blocksText(content.question),option_a:blocksText(content.options.A),option_b:blocksText(content.options.B),option_c:blocksText(content.options.C),option_d:blocksText(content.options.D),explanation:blocksText(content.explanation)})} /> : <><Button size="sm" variant="outline" onClick={() => setForm({...form,content:contentFromPlain(form)})}>Use Structured Editor (pilot)</Button><div><Label>Question</Label><Textarea rows={3} value={form.question_text} onChange={(e) => setForm({ ...form, question_text: e.target.value })} /></div>
+      <div><Label>Question</Label><Textarea rows={3} value={form.question_text} onChange={(e) => setForm({ ...form, question_text: e.target.value })} /></div>
       <div className="grid gap-2 sm:grid-cols-2">
         {(["a", "b", "c", "d"] as const).map((k) => (
           <div key={k}>
@@ -759,8 +735,6 @@ function QuestionEditForm({
           </div>
         ))}
       </div>
-      </>}
-      <SharedMaterialSelect form={form} setForm={setForm} />
       <div className="grid gap-2 sm:grid-cols-4">
         <div><Label className="text-xs">Correct</Label>
           <Select value={form.correct_option?.toLowerCase() ?? "a"} onValueChange={(v) => setForm({ ...form, correct_option: v })}>
@@ -797,9 +771,9 @@ function QuestionEditForm({
           <Input value={form.subtopic ?? ""} onChange={(e) => setForm({ ...form, subtopic: e.target.value })} />
         </div>
       </div>
-      {!form.content && <div><Label className="text-xs">Explanation</Label>
+      <div><Label className="text-xs">Explanation</Label>
         <Textarea rows={2} value={form.explanation ?? ""} onChange={(e) => setForm({ ...form, explanation: e.target.value })} />
-      </div>}
+      </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <div><Label className="text-xs">Question image URL</Label>
           <Input value={form.question_image_url ?? ""} onChange={(e) => setForm({ ...form, question_image_url: e.target.value })} placeholder="https://…" />
@@ -831,11 +805,31 @@ function QuestionPreviewDialog({ q, onClose }: { q: Question; onClose: () => voi
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>Student Preview</DialogTitle></DialogHeader>
-        <div className="max-h-[80vh] space-y-4 overflow-y-auto">
-          <QuestionCard index={1} question={q.question_text} blocks={q.content?.question} sharedMaterial={q.shared_material}>
-            {(["A","B","C","D"] as const).map(k => {const val=(q as any)[`option_${k.toLowerCase()}`]; const correct=q.correct_option?.toUpperCase()===k;return <OptionCard key={k} letter={k} text={val} blocks={q.content?.options[k]} state={!picked ? "idle" : correct ? "correct" : picked===k ? "wrong" : "dim"} disabled={!!picked} onClick={() => setPicked(k)} />;})}
-          </QuestionCard>
-          {picked && <AnswerFeedback correct={picked===q.correct_option?.toUpperCase()} yourOption={picked} correctOption={q.correct_option?.toUpperCase()} explanation={q.explanation} explanationBlocks={q.content?.explanation} />}
+        <div className="space-y-4">
+          {q.question_image_url && <img src={q.question_image_url} alt="Question" className="w-full rounded-lg" />}
+          <p className="whitespace-pre-wrap text-sm font-medium">{q.question_text}</p>
+          <div className="space-y-2">
+            {(["a", "b", "c", "d"] as const).map((k) => {
+              const val = (q as any)[`option_${k}`];
+              const isCorrect = q.correct_option?.toLowerCase() === k;
+              const isPicked = picked === k;
+              return (
+                <button key={k} onClick={() => setPicked(k)}
+                  className={`flex w-full items-start gap-2 rounded-xl border-2 p-3 text-left text-sm transition-colors ${
+                    picked ? (isCorrect ? "border-success bg-success/10" : isPicked ? "border-destructive bg-destructive/10" : "border-border")
+                           : "border-border hover:border-primary"}`}>
+                  <Badge variant="outline" className="text-xs">{k.toUpperCase()}</Badge>
+                  <span className="flex-1">{val}</span>
+                </button>
+              );
+            })}
+          </div>
+          {picked && q.explanation && (
+            <div className="rounded-xl bg-muted p-3 text-sm">
+              <p className="mb-1 font-semibold">Explanation</p>
+              <p className="whitespace-pre-wrap">{q.explanation}</p>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -904,7 +898,6 @@ function HistoryDialog({ testId, onClose }: { testId: string; onClose: () => voi
 
 function validateQuestion(q: Question): { blocking: string[]; warnings: string[] } {
   const blocking: string[] = []; const warnings: string[] = [];
-  if (q.content) blocking.push(...validateContent(q.content));
   const opts = { a: q.option_a, b: q.option_b, c: q.option_c, d: q.option_d } as Record<string, string>;
 
   if (!q.question_text?.trim()) blocking.push("Question text missing");
@@ -944,9 +937,4 @@ function BulkTopicInput({ onSubmit }: { onSubmit: (v: string) => void }) {
       <Button size="sm" variant="outline" onClick={() => { if (v.trim()) { onSubmit(v.trim()); setV(""); } }}>Apply</Button>
     </div>
   );
-}
-
-function SharedMaterialSelect({form,setForm}:{form:Question;setForm:(q:Question)=>void}) {
- const {data:groups,error} = useQuery({queryKey:["admin-question-groups",form.test_id],queryFn:async()=>{const {data,error}=await supabase.from("question_groups").select("id,title").eq("test_id",form.test_id).order("sort_order");if(error)throw error;return data;}});
- return <div><Label>Shared material</Label>{error && <p role="alert" className="text-xs text-destructive">Could not load shared material</p>}<select aria-label="Link shared material" className="min-h-11 w-full rounded border bg-background p-2" value={form.group_id || ""} onChange={e=>setForm({...form,group_id:e.target.value||null})}><option value="">None</option>{groups?.map(g=><option key={g.id} value={g.id}>{g.title || "Shared material"}</option>)}</select></div>;
 }

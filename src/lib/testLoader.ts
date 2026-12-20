@@ -1,5 +1,3 @@
-import { hydrateQuestionMaterials } from './questionMaterials';
-import { readQuestionContent } from './questionContent';
 import { supabase } from "@/integrations/supabase/client";
 import type { EngineQuestion } from "@/components/TestEngine";
 
@@ -77,9 +75,6 @@ export async function loadTestWithQuestions(
   if (!questionsError && questions.length === 0 && !userId && !isAdmin && tRes.data) {
     questionsError = "Please sign in to load and attempt this test.";
   }
-
-  try { questions = await hydrateQuestionMaterials(questions.map(q => ({ ...q, content: readQuestionContent(q.content) }))); }
-  catch (e: any) { questionsError = e.message; }
 
   return {
     test: tRes.data ?? null,

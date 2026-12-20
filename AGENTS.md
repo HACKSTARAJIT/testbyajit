@@ -19,7 +19,3 @@
 - Keep AI Teacher in the mounted Practice engine, validating owner, active mode and question membership on the server; isolated teacher sessions and native streams reuse the provider registry without exposing Exam answers.
 - Pause the existing question clock while the teacher is open and use the same monotonic clock class for separate learning checkpoints; assistance never changes scores, answers or the overall timer.
 - Version teacher conversation writes independently of learning checkpoints; stale responses must not undo Clear or silently fail to persist.
-- Keep universal content optional on existing questions and shared material scoped to the same test; legacy text and records remain untouched.
-- Drive bulk parser, displayed template and AI instructions from one versioned format contract; drift must fail compatibility tests.
-- Use the shared content renderer for statements, options and explanations in both engines and admin preview; rich content must never change correctness or timing.
-- Save universal imports as transactional unpublished pilots with private question-media; retain legacy uploads until explicit acceptance.

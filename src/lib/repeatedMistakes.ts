@@ -1,5 +1,3 @@
-import { hydrateQuestionMaterials } from './questionMaterials';
-import { readQuestionContent, type QuestionContent, type SharedMaterial } from './questionContent';
 import { supabase } from "@/integrations/supabase/client";
 import type { PracticeQuestion } from "@/lib/revisionPractice";
 
@@ -231,11 +229,10 @@ export async function loadQuestionHistory(userId: string, questionId: string) {
 export async function loadPracticeQuestions(ids: string[]): Promise<PracticeQuestion[]> {
   if (!ids.length) return [];
   const rows = await chunked(ids, (c) => supabase.from("questions")
-    .select("id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, topic, content, group_id").in("id", c));
-  const hydrated = await hydrateQuestionMaterials(rows);
-  const byId = new Map(hydrated.map((q) => [q.id, q]));
+    .select("id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, topic").in("id", c));
+  const byId = new Map(rows.map((q) => [q.id, q]));
   return ids.map((id) => byId.get(id)).filter(Boolean).map((q: any) => ({
-    id: q.id, content: readQuestionContent(q.content), group_id: q.group_id, shared_material: q.shared_material, question_text: q.question_text, option_a: q.option_a, option_b: q.option_b,
+    id: q.id, question_text: q.question_text, option_a: q.option_a, option_b: q.option_b,
     option_c: q.option_c, option_d: q.option_d, correct_answer: q.correct_option,
     explanation: q.explanation ?? null, chapter: null, topic: q.topic ?? null, previous_answer: null,
   }));
