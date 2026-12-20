@@ -13,18 +13,23 @@ const graphSchema = z.object({ type: z.literal('graph'), kind: z.enum(['bar', 'l
   title: text, labels: z.array(text).min(1).max(100),
   series: z.array(z.object({ name: text, values: z.array(z.number().finite()) })).min(1).max(8),
 }).refine(g => g.series.every(s => s.values.length === g.labels.length) && (g.kind !== 'pie' || (g.series.length === 1 && g.series[0].values.every(v => v >= 0))), 'Graph series must match labels; pie charts need one non-negative series');
+export type ContentBlock =
+  | { type: "text"; text: string }
+  | { type: "math"; latex: string }
+  | { type: "table"; headers: string[]; rows: string[][]; caption?: string; align?: "left" | "center" | "right" }
+  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "graph"; kind: "bar" | "line" | "pie"; title: string; labels: string[]; series: { name: string; values: number[] }[] };
 export const blockSchema = z.union([
   z.object({ type: z.literal('text'), text }),
   z.object({ type: z.literal('math'), latex: text.min(1) }), tableSchema, imageSchema, graphSchema,
-]);
-export type ContentBlock = z.infer<typeof blockSchema>;
+]) as unknown as z.ZodType<ContentBlock>;
 export const blocksSchema = z.array(blockSchema).max(100);
+export type QuestionContent = { v: 1; question: ContentBlock[]; options: Record<"A" | "B" | "C" | "D", ContentBlock[]>; explanation: ContentBlock[] };
 export const questionContentSchema = z.object({
   v: z.literal(1), question: blocksSchema,
   options: z.object({ A: blocksSchema, B: blocksSchema, C: blocksSchema, D: blocksSchema }),
   explanation: blocksSchema,
-});
-export type QuestionContent = z.infer<typeof questionContentSchema>;
+}) as unknown as z.ZodType<QuestionContent>;
 export type SharedMaterial = { id: string; title?: string | null; content: ContentBlock[] };
 export function plainBlocks(value?: string | null): ContentBlock[] { return value ? [{ type: 'text', text: value }] : []; }
 export function readQuestionContent(value: unknown): QuestionContent | null {

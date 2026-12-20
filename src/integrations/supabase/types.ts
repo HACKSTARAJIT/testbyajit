@@ -4001,6 +4001,10 @@ export type Database = {
         Args: { _date: string; _review: Json }
         Returns: undefined
       }
+      save_universal_pilot: {
+        Args: { _groups: Json; _questions: Json; _test: Json; _test_id: string }
+        Returns: string
+      }
       spaced_revision_question: {
         Args: { _reveal?: boolean; _schedule_id: string }
         Returns: Json
