@@ -6,10 +6,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { APP_LOGO, APP_LOGO_ALT, APP_NAME } from "@/lib/brand";
 import { type SolutionFilter } from "@/lib/solutionFilters";
 import { AnswerCelebration } from "./AnswerCelebration";
+import "./imperial-jewel.css";
 import {
   Brain, CheckCircle2, XCircle, Lightbulb, Zap, Sparkles, ChevronDown,
   ArrowLeft, ArrowRight, Flag, Timer, ListOrdered, Maximize2, Minimize2,
-  Minus, Plus, MoreHorizontal,
+  Minus, Plus, MoreHorizontal, LogOut,
 } from "lucide-react";
 
 /**
@@ -19,15 +20,31 @@ import {
  */
 
 
+/* ------------------------------- Test theme -------------------------------- */
+let testThemeUsers = 0;
+/** Switches the whole screen (page, drawers, dialogs) to the Imperial Jewel palette while a test surface is mounted. */
+export function useTestTheme(active = true) {
+  useEffect(() => {
+    if (!active) return;
+    testThemeUsers += 1;
+    document.body.classList.add("imperial-jewel");
+    return () => {
+      testThemeUsers -= 1;
+      if (testThemeUsers === 0) document.body.classList.remove("imperial-jewel");
+    };
+  }, [active]);
+}
+
 /* ------------------------------ Circular timer ----------------------------- */
 export function CircularTimer({
   secondsLeft, totalSeconds, size = 56, label,
 }: { secondsLeft: number; totalSeconds: number; size?: number; label?: string }) {
-  const danger = secondsLeft <= 60;
+  const critical = secondsLeft <= 60;
+  const warning = !critical && secondsLeft <= Math.min(300, totalSeconds * 0.2);
   const mm = String(Math.floor(Math.max(secondsLeft, 0) / 60)).padStart(2, "0");
   const ss = String(Math.max(secondsLeft, 0) % 60).padStart(2, "0");
   return (
-    <div role="timer" aria-label={label ?? "Time remaining"} className={cn("flex h-11 min-w-24 shrink-0 items-center justify-center gap-2 rounded-md border bg-background px-3 tabular-nums", danger ? "border-destructive/40 text-destructive" : "border-border text-foreground")}>
+    <div role="timer" aria-label={label ?? "Time remaining"} data-state={critical ? "critical" : warning ? "warning" : "normal"} className={cn("test-timer flex h-11 min-w-24 shrink-0 items-center justify-center gap-2 rounded-md border bg-background px-3 tabular-nums transition-colors", critical ? "border-destructive/60 text-destructive" : warning ? "border-warning/60 text-warning" : "border-primary/35 text-primary")}>
       <Timer className="h-4 w-4 shrink-0" aria-hidden />
       <span className="text-base font-semibold">{mm}:{ss}</span>
     </div>
@@ -39,61 +56,60 @@ export function Stopwatch({ seconds }: { seconds: number }) {
   const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
   return (
-    <div className="flex h-10 shrink-0 items-center gap-1 rounded-md border bg-background px-2 text-sm font-bold tabular-nums" aria-label="Time taken" role="timer">
-      <Timer className="h-4 w-4 text-muted-foreground" aria-hidden />{h > 0 ? `${h}:` : ""}{mm}:{ss}
+    <div className="test-timer flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-primary/35 bg-background px-2.5 text-sm font-bold tabular-nums text-primary" aria-label="Time taken" role="timer">
+      <Timer className="h-4 w-4" aria-hidden />{h > 0 ? `${h}:` : ""}{mm}:{ss}
     </div>
   );
 }
 
 /* --------------------------------- Header --------------------------------- */
 export function TestHeader({
-  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, timerLabel = "Time Left", stats, textSizeControl, royal = false, navigator,
+  title, current, total, progress, right, mobileTools, onExit, subtitle, section, timer, timerLabel = "Time Left", questionTimer, stats, textSizeControl, royal = false, navigator,
 }: {
   title: string; current: number; total: number; progress: number;
   right?: ReactNode; subtitle?: string; section?: string | null; timer?: ReactNode; timerLabel?: string;
   stats?: LiveStats; textSizeControl?: ReactNode; mobileTools?: ReactNode; onExit?: () => void;
-  royal?: boolean; navigator?: ReactNode;
+  royal?: boolean; navigator?: ReactNode; questionTimer?: ReactNode;
 }) {
   return (
-    <header className="test-header sticky top-0 z-30 -mx-3 mb-3 border-b bg-card/95 px-3 py-2 backdrop-blur-xl sm:-mx-5 sm:px-5">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-2 md:gap-3">
+    <header className="test-header sticky top-0 z-30 -mx-3 mb-3 border-b bg-secondary px-3 py-2 sm:-mx-5 sm:px-5">
+      <div className={cn("mx-auto flex max-w-[1600px] items-center gap-2 md:gap-3", royal && "flex-wrap md:flex-nowrap")}>
         {onExit && (
           <Button type="button" variant="ghost" size="icon" onClick={onExit} aria-label="Exit test" className="h-11 w-11 shrink-0 md:hidden">
             <ArrowLeft className="h-5 w-5" />
           </Button>
         )}
         {/* Brand */}
-        <div className="hidden min-w-0 items-center gap-2 pr-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <img src={APP_LOGO} alt={APP_LOGO_ALT} className="h-8 w-8 shrink-0 object-contain" />
-          <span className="max-w-36 text-xs font-bold leading-tight">{APP_NAME}</span>
+          <span className="hidden max-w-36 text-xs font-bold leading-tight text-primary min-[1500px]:inline">{APP_NAME}</span>
         </div>
         <div className="hidden h-8 w-px bg-border lg:block" />
 
-        {/* Test name */}
+        {/* Test name, section, question and mode */}
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-sm font-bold">{title}</h1>
           <p className="truncate text-[11px] text-muted-foreground">
             <span className="md:hidden">Q {current} / {total}</span>
             <span className="hidden md:inline">{section ? `${section} · ` : ""}Question {current} / {total}</span>
-            {subtitle ? <span className={royal ? "inline" : "hidden lg:inline"}> · {subtitle}</span> : null}
+            {subtitle ? <span className={cn("font-semibold text-primary", royal ? "inline" : "hidden lg:inline")}> · {subtitle}</span> : null}
           </p>
         </div>
 
-        {/* Timer */}
-        {timer && (
-          <div className="flex shrink-0 items-center gap-2 px-1 md:border-x md:border-border md:px-3">
+        {/* Timers and navigator: own row on phones during a live test */}
+        {(timer || questionTimer || navigator) && (
+          <div className={cn("flex shrink-0 items-center gap-2 md:border-x md:border-border md:px-3", royal && "order-last basis-full md:order-none md:basis-auto")}>
             {timer}
-            <div className="hidden leading-tight lg:block">
-              <p className="text-[11px] text-muted-foreground">{timerLabel}</p>
-            </div>
+            {timer && <p className="hidden text-[11px] leading-tight text-muted-foreground min-[1500px]:block">{timerLabel}</p>}
+            {questionTimer}
+            {navigator && <div className="ml-auto md:ml-0">{navigator}</div>}
           </div>
         )}
 
-        {textSizeControl && <div className={royal ? "royal-header-tools shrink-0" : "hidden shrink-0 md:block"}>{textSizeControl}</div>}
-        {navigator}
+        {textSizeControl && <div className={royal ? "cbt-header-tools shrink-0" : "hidden shrink-0 md:block"}>{textSizeControl}</div>}
         {royal && <Sheet>
-          <SheetTrigger asChild><Button variant="outline" size="icon" className="royal-header-more h-11 w-11 shrink-0" aria-label="More test controls" title="More test controls"><MoreHorizontal className="h-5 w-5" /></Button></SheetTrigger>
-          <SheetContent side="bottom" className="royal-cbt royal-cbt-drawer pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+          <SheetTrigger asChild><Button variant="outline" size="icon" className="cbt-header-more h-11 w-11 shrink-0" aria-label="More test controls" title="More test controls"><MoreHorizontal className="h-5 w-5" /></Button></SheetTrigger>
+          <SheetContent side="bottom" className="cbt-drawer pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
             <SheetTitle>Test controls</SheetTitle>
             <SheetDescription className="sr-only">Reading, sound, pause and focus controls</SheetDescription>
             <div className="mt-5 flex flex-wrap items-center gap-3">{mobileTools}</div>
@@ -105,7 +121,7 @@ export function TestHeader({
           <div className="hidden shrink-0 items-center gap-3 px-2 min-[1600px]:flex">
             <HeaderStat label="Correct" value={stats.correct} tone="text-success" />
             <HeaderStat label="Wrong" value={stats.wrong} tone="text-destructive" />
-            <HeaderStat label="Skipped" value={stats.skipped} tone="text-warning" />
+            <HeaderStat label="Skipped" value={stats.skipped} tone="text-copper" />
             <HeaderStat label="Accuracy" value={`${stats.accuracy}%`} tone="text-foreground" />
             {stats.score !== undefined && (
               <HeaderStat label="Score" value={stats.score} tone="text-primary" />
@@ -113,10 +129,10 @@ export function TestHeader({
           </div>
         )}
 
-        {right && <div className={royal ? "royal-header-tools shrink-0" : "hidden shrink-0 md:block"}>{right}</div>}
+        {right && <div className={royal ? "cbt-header-tools shrink-0" : "hidden shrink-0 md:block"}>{right}</div>}
         {onExit && (
-          <Button type="button" variant="outline" onClick={onExit} className="hidden h-11 shrink-0 md:inline-flex" aria-label="Exit test">
-            Exit
+          <Button type="button" variant="outline" onClick={onExit} className="hidden h-11 shrink-0 gap-1.5 md:inline-flex" aria-label="Exit test">
+            <LogOut className="h-4 w-4" /> Exit
           </Button>
         )}
       </div>
@@ -202,9 +218,9 @@ export function ExamProgressPanel({
   const cells: Array<[string, string | number, string]> = [
     ["Question", `${current}/${total}`, "text-primary"],
     ["Attempted", attempted, "text-foreground"],
-    ["Skipped", skipped, "text-warning"],
+    ["Skipped", skipped, "text-copper"],
   ];
-  if (marked !== undefined) cells.push(["Review", marked, "text-accent"]);
+  if (marked !== undefined) cells.push(["Review", marked, "text-warning"]);
   return (
     <div className={cn("grid grid-cols-4 gap-px overflow-hidden rounded-md border bg-border text-center", className)}>
       {cells.map(([label, value, tone]) => (
@@ -325,15 +341,15 @@ export function OptionCard({
           state === "dim" && "border-border bg-muted text-muted-foreground",
           state === "selected" && "border-primary bg-primary text-primary-foreground",
           state === "correct" && "border-success bg-success text-success-foreground",
-          state === "answer" && "border-warning bg-warning text-warning-foreground",
+          state === "answer" && "border-success bg-success/15 text-success",
           state === "wrong" && "border-destructive bg-destructive text-destructive-foreground",
         )}
       >
         {letter}
       </span>
 
-      <span className="min-w-0 flex-1"><span className="test-option-text block break-words">{text}</span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-warning" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
-      {state === "answer" && <CheckCircle2 className="h-5 w-5 shrink-0 text-warning" />}
+      <span className="min-w-0 flex-1"><span className="test-option-text block break-words">{text}</span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-success" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
+      {state === "answer" && <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />}
       {state === "correct" && <CheckCircle2 className="answer-status-icon h-5 w-5 shrink-0 text-success" />}
       {state === "wrong" && <XCircle className="answer-status-icon h-5 w-5 shrink-0 text-destructive" />}
       {reaction === "correct" && <AnswerCelebration />}
@@ -345,7 +361,7 @@ export function OptionCard({
 export function InsightCard({
   icon: Icon, title, tone = "muted", children, defaultOpen = false,
 }: {
-  icon: any; title: string; tone?: "muted" | "primary" | "success" | "warning";
+  icon: any; title: string; tone?: "muted" | "primary" | "success" | "warning" | "ai";
   children: ReactNode; defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -354,6 +370,7 @@ export function InsightCard({
     primary: "border-primary/25 bg-primary/10",
     success: "border-success/25 bg-success/5",
     warning: "border-warning/25 bg-warning/5",
+    ai: "border-ai/30 bg-ai/10",
   } as const;
   return (
     <div className={cn("overflow-hidden rounded-lg border transition-colors", tones[tone])}>
@@ -411,7 +428,7 @@ export function AnswerFeedback({
       {concept && <InsightCard icon={Sparkles} title="Important Concept">{concept}</InsightCard>}
       {memoryTip && <InsightCard icon={Brain} title="Memory Tip">{memoryTip}</InsightCard>}
       {aiInsight && (
-        <InsightCard icon={Brain} title="AJIT AI Insight" tone="primary" defaultOpen>
+        <InsightCard icon={Brain} title="AJIT AI Insight" tone="ai" defaultOpen>
           {aiInsight}
         </InsightCard>
       )}
@@ -424,10 +441,10 @@ export function AnswerFeedback({
 export function FloatingAIStatus({ text = "Watching your performance…" }: { text?: string }) {
   return (
     <div className="pointer-events-none fixed bottom-24 right-3 z-20 hidden sm:block">
-      <div className="test-glass animate-soft-glow flex items-center gap-2 rounded-full px-3 py-2">
-        <Brain className="h-4 w-4 text-primary" />
+      <div className="test-glass flex items-center gap-2 rounded-full px-3 py-2">
+        <Brain className="h-4 w-4 text-ai" />
         <div className="leading-tight">
-          <p className="text-[11px] font-bold">🧠 AJIT AI</p>
+          <p className="text-[11px] font-bold">AJIT AI</p>
           <p className="text-[10px] text-muted-foreground">{text}</p>
         </div>
       </div>
@@ -438,7 +455,7 @@ export function FloatingAIStatus({ text = "Watching your performance…" }: { te
 /* -------------------------------- Bottom nav ------------------------------- */
 export function TestBottomNav({ children }: { children: ReactNode }) {
   return (
-    <div className="test-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-2 pt-2 backdrop-blur-xl md:px-4">
+    <div className="test-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t bg-secondary px-2 pt-2 md:px-4">
       <div className="mx-auto grid w-full max-w-[1600px] grid-cols-3 gap-2">{children}</div>
     </div>
   );
@@ -449,22 +466,23 @@ export type NavItemStatus = "answered" | "answered-marked" | "correct" | "wrong"
 
 const NAV_STATUS_CLASS: Record<NavItemStatus, string> = {
   correct: "border-success/30 bg-success/10 text-success",
-  answered: "border-info/30 bg-info/10 text-info",
-  "answered-marked": "border-primary bg-primary/20 text-primary",
+  answered: "border-success/50 bg-success/15 text-success",
+  "answered-marked": "border-warning bg-success/15 text-warning",
   wrong: "border-destructive/60 bg-destructive/20 text-destructive",
-  marked: "border-accent/30 bg-accent/10 text-accent",
-  skipped: "border-warning/30 bg-warning/10 text-warning",
+  marked: "border-warning/60 bg-warning/10 text-warning",
+  skipped: "border-copper/40 bg-copper/10 text-copper",
   unvisited: "border-border bg-muted/40 text-muted-foreground",
 };
 
 const NAV_LEGEND: Array<[string, string]> = [
+  ["bg-primary", "Current"],
   ["bg-success", "Correct"],
-  ["bg-info", "Answered"],
+  ["border border-success bg-success/30", "Answered"],
   ["bg-destructive", "Wrong"],
-  ["bg-warning", "Skipped"],
-  ["bg-accent", "Review"],
-  ["bg-primary", "Answered + Review"],
-  ["bg-muted-foreground", "Not Visited"],
+  ["bg-copper", "Skipped"],
+  ["bg-warning", "Review"],
+  ["bg-success ring-1 ring-warning", "Answered + Review"],
+  ["bg-muted-foreground/60", "Not Visited"],
 ];
 
 type NavFilter = "all" | "answered" | "unanswered" | "review" | "skipped" | "correct" | "wrong";
@@ -585,7 +603,7 @@ export function NavigatorPanel({
                   NAV_STATUS_CLASS[st],
                   st === "marked" && "rounded-full border-dashed",
                   st === "answered-marked" && "rounded-full border-double border-4",
-                  i === current && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                  i === current && "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background",
                 )}
               >
                 <span>{i + 1}</span>
@@ -676,8 +694,7 @@ export function QuestionNavigator({
       <SheetContent
         side={isMobile ? "bottom" : "right"}
         className={cn(
-          "border-border bg-card/95 backdrop-blur-2xl",
-          royal && "royal-cbt royal-cbt-drawer",
+          "cbt-drawer border-border",
           isMobile ? "h-[88dvh] rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" : "w-[340px] sm:max-w-sm",
         )}
       >
@@ -722,7 +739,7 @@ export function FocusModeButton({ focus, onToggle }: { focus: boolean; onToggle:
       )}
     >
       {focus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-      <span className="hidden lg:inline">{focus ? "Exit Focus" : "Focus Mode"}</span>
+      <span className="hidden min-[1500px]:inline">{focus ? "Exit Focus" : "Focus Mode"}</span>
     </Button>
   );
 }
@@ -779,8 +796,8 @@ export function AIAnalyzingLoader({ active = true }: { active?: boolean }) {
   return (
     <div className="test-glass space-y-3 p-5">
       <div className="flex items-center gap-2">
-        <Brain className="h-5 w-5 animate-pulse text-primary" />
-        <p className="font-bold">🧠 AJIT AI</p>
+        <Brain className="h-5 w-5 text-ai" />
+        <p className="font-bold">AJIT AI</p>
       </div>
       <ul className="space-y-1.5">
         {AI_STEPS.map((s, i) => (
@@ -791,14 +808,14 @@ export function AIAnalyzingLoader({ active = true }: { active?: boolean }) {
               i <= step ? "text-foreground" : "text-muted-foreground opacity-50",
             )}
           >
-            <span className={cn("h-1.5 w-1.5 rounded-full", i <= step ? "bg-primary" : "bg-muted")} />
+            <span className={cn("h-1.5 w-1.5 rounded-full", i <= step ? "bg-ai" : "bg-muted")} />
             {s}
           </li>
         ))}
       </ul>
       <div className="h-1 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-gradient-neon transition-all duration-700"
+          className="h-full rounded-full bg-ai transition-all duration-700"
           style={{ width: `${((step + 1) / AI_STEPS.length) * 100}%` }}
         />
       </div>

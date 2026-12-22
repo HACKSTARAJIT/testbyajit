@@ -1,3 +1,4 @@
+import { useTestTheme } from "@/components/test-ui/PremiumTestUI";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -63,6 +64,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("ui.sidebar.collapsed") === "true");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isTestExperience = /^\/test\//.test(location.pathname) || /^\/revise(?:\/|$)/.test(location.pathname) || /^\/mock-auto-test\//.test(location.pathname) || /\/(test|practice)$/.test(location.pathname);
+  useTestTheme(isTestExperience);
   const title = Object.entries(pageNames).sort((a, b) => b[0].length - a[0].length).find(([path]) => location.pathname === path || location.pathname.startsWith(path + "/"))?.[1]
     ?? navGroups.flatMap(g => g.items).find(item => location.pathname === item.to || location.pathname.startsWith(item.to + "/"))?.label ?? "Workspace";
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? (isGuest ? "GT" : "ST");

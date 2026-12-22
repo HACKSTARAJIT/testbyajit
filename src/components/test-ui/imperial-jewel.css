@@ -1,0 +1,129 @@
+/* Imperial Jewel — the single, central palette for the test experience.
+   Applied through body.imperial-jewel (see useTestTheme) so pages, drawers,
+   dialogs and toasts of a test all read the same tokens. */
+:root {
+  --ai: 263 45.9% 68.8%;
+  --ai-deep: 264.4 32.3% 49.2%;
+  --ai-soft: 262.4 46.8% 78.6%;
+  --copper: 25.1 45.9% 55.1%;
+  --gold-soft: 39.6 41.7% 52.9%;
+  --gold-pale: 42.2 62.8% 74.7%;
+  --success-soft: var(--success);
+  --destructive-soft: var(--destructive);
+}
+.imperial-jewel {
+  /* Surfaces: Obsidian, Deep Graphite, Warm Graphite, Elevated */
+  --background: 60 7% 8.4%;
+  --secondary: 40 10% 11.8%;
+  --surface: 40 10% 11.8%;
+  --card: 46.7 12.3% 14.3%;
+  --popover: 35 14.3% 16.5%;
+  --surface-elevated: 35 14.3% 16.5%;
+  --muted: 35 14.3% 16.5%;
+  --border: 37.5 14.3% 22%;
+  --input: 38.2 13.9% 31%;
+  /* Text: Warm Ivory, Muted */
+  --foreground: 39.1 35.4% 87.3%;
+  --muted-foreground: 36.5 13.6% 66.9%;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  /* Champagne Gold: brand and primary actions */
+  --primary: 41.5 56% 62.5%;
+  --primary-glow: var(--gold-pale);
+  --primary-foreground: var(--background);
+  --premium: var(--primary);
+  --ring: var(--primary);
+  /* Neutral hover surface for menus and ghost controls */
+  --accent: 37.5 16% 19.6%;
+  --accent-foreground: var(--foreground);
+  /* Emerald, Ruby, Amber, Copper */
+  --success: 143.6 22% 49.8%;
+  --success-soft: 140.9 24.7% 63.5%;
+  --success-foreground: var(--background);
+  --destructive: 354 39.1% 54.9%;
+  --destructive-soft: 354.9 43.2% 68.2%;
+  --destructive-foreground: var(--background);
+  --warning: 35.4 61.2% 55.5%;
+  --warning-foreground: var(--background);
+  --info: var(--copper);
+  --info-foreground: var(--background);
+  --featured: var(--secondary);
+  --featured-foreground: var(--foreground);
+  --featured-muted: var(--muted-foreground);
+  /* Depth and motion */
+  --gradient-primary: linear-gradient(135deg, hsl(var(--gold-soft)), hsl(var(--primary)));
+  --gradient-neon: var(--gradient-primary);
+  --gradient-hero: none; --gradient-warm: var(--gradient-primary); --gradient-royal: none;
+  --gradient-exam: var(--gradient-primary); --gradient-practice: none; --gradient-emerald: none;
+  --shadow-sm: 0 1px 2px hsl(40 12% 4% / 0.35);
+  --shadow-md: 0 6px 18px -8px hsl(40 12% 4% / 0.6);
+  --shadow-lg: 0 18px 44px -18px hsl(40 12% 4% / 0.75);
+  --shadow-test-glass: var(--shadow-sm);
+  --glow-blue: none; --glow-green: none; --glow-red: none;
+  --test-motion: 160ms ease;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+  color-scheme: dark;
+}
+/* A running test owns the screen: app navigation steps aside. */
+body.imperial-jewel [data-app-chrome] { display: none !important; }
+body.imperial-jewel .app-workspace { margin-left: 0 !important; }
+.imperial-jewel ::selection { background: hsl(var(--primary) / 0.28); }
+/* Small status text uses the softer jewel tones for comfortable contrast. */
+.imperial-jewel .text-success { color: hsl(var(--success-soft)); }
+.imperial-jewel .text-destructive { color: hsl(var(--destructive-soft)); }
+.imperial-jewel .ui-button { transition: background-color var(--test-motion), border-color var(--test-motion), color var(--test-motion), transform 120ms ease; }
+.imperial-jewel .ui-button:active:not(:disabled) { transform: scale(0.985); }
+.imperial-jewel .ui-button:disabled { background-color: hsl(var(--muted)); color: hsl(var(--muted-foreground)); border-color: hsl(var(--border)); opacity: 0.6; }
+
+.imperial-jewel .test-shell { min-height: 100dvh; }
+.imperial-jewel .test-header { background: hsl(var(--secondary)); backdrop-filter: none; }
+.imperial-jewel .test-timer { font-variant-numeric: tabular-nums; background: hsl(var(--background)); }
+.imperial-jewel .test-question-card { background: hsl(var(--card)); box-shadow: var(--shadow-sm); }
+.imperial-jewel .test-question-text { white-space: pre-wrap; line-height: 1.85; letter-spacing: 0; color: hsl(var(--foreground)); }
+.imperial-jewel .test-option-text { line-height: 1.7; }
+.imperial-jewel .test-option { min-height: 64px; background: hsl(var(--secondary)); border-color: hsl(var(--border)); box-shadow: none; }
+.imperial-jewel .test-option:hover:not(:disabled) { background: hsl(var(--popover)); border-color: hsl(var(--primary) / 0.45); }
+.imperial-jewel .test-option-selected,
+.imperial-jewel .test-option-selected:hover:not(:disabled) { background: hsl(var(--primary) / 0.1); border-color: hsl(var(--primary) / 0.8); }
+.imperial-jewel .test-option-correct { background: hsl(var(--success) / 0.16); border-color: hsl(var(--success)); }
+.imperial-jewel .test-option-answer { background: hsl(var(--success) / 0.07); border-color: hsl(var(--success) / 0.7); border-style: dashed; }
+.imperial-jewel .test-option-wrong { background: hsl(var(--destructive) / 0.16); border-color: hsl(var(--destructive)); }
+.imperial-jewel .test-bottom-nav { background: hsl(var(--secondary)); backdrop-filter: none; }
+.imperial-jewel .test-glass, .imperial-jewel .test-glass-strong { background: hsl(var(--card)); }
+.imperial-jewel .answer-particle-2 { background: hsl(var(--copper)); }
+
+/* AI Teacher: the only amethyst surface. Its primary colour is remapped locally. */
+.teacher-drawer {
+  --primary: var(--ai); --ring: var(--ai); --primary-glow: var(--ai-soft);
+  background: hsl(var(--secondary));
+  border-left: 1px solid hsl(var(--ai-deep) / 0.6);
+}
+.teacher-drawer .teacher-head { background: linear-gradient(180deg, hsl(var(--ai-deep) / 0.22), transparent); }
+.teacher-drawer .teacher-answer { border-left: 2px solid hsl(var(--ai) / 0.6); padding-left: 0.75rem; }
+
+/* Live CBT layout (active attempt only) */
+.cbt-live.test-shell { padding-top: 0; padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.cbt-live .test-header { margin-bottom: 1.5rem; }
+.cbt-live .test-header .test-timer { min-width: 108px; height: 48px; font-size: 1.25rem; }
+.cbt-live .test-header .test-timer span { font-size: 1.25rem; }
+.cbt-live .test-question-card { padding: 1.75rem; }
+.cbt-live .test-bottom-nav > div { max-width: 1360px; }
+.cbt-live .cbt-workspace { width: 84%; max-width: 1360px; margin-inline: auto; }
+.cbt-live .cbt-workspace > div { max-width: none; }
+.cbt-live .cbt-header-tools { display: none; }
+.cbt-live .cbt-header-more { display: inline-flex; }
+.cbt-drawer { background: hsl(var(--secondary)); backdrop-filter: none; }
+@media (min-width: 1280px) {
+  .cbt-live .cbt-header-tools { display: block; }
+  .cbt-live .cbt-header-more { display: none; }
+}
+@media (max-width: 767px) {
+  .cbt-live .cbt-workspace { width: 100%; }
+  .cbt-live .test-question-card { padding: 1rem; }
+  .cbt-live .test-header { margin-bottom: 1rem; }
+  .cbt-live .test-header .test-timer { min-width: 88px; height: 44px; padding-inline: 0.5rem; gap: 0.25rem; }
+  .cbt-live .test-header .test-timer span { font-size: 1rem; }
+  .cbt-live .test-option { gap: 0.75rem; padding: 0.875rem; }
+}

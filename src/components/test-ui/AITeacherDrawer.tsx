@@ -85,18 +85,18 @@ export function AITeacherDrawer({open,onOpenChange,attemptId,questionId,question
  const clear=async()=>{
   if(busy)return;setLoading(true);try{await teacherOperation(context,'clear');setMessages([]);setPartial('');setError('');setLastInput(null);}catch(e){setError(e instanceof Error?e.message:'Could not clear conversation.');}finally{setLoading(false);}
  };
- return <Sheet open={open} onOpenChange={onOpenChange}><SheetContent side="right" className="royal-cbt teacher-drawer flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-[500px]" onOpenAutoFocus={event=>event.preventDefault()}>
-  <header className="shrink-0 border-b border-border px-4 pb-3 pt-5 pr-14">
+ return <Sheet open={open} onOpenChange={onOpenChange}><SheetContent side="right" className="teacher-drawer flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-[500px]" onOpenAutoFocus={event=>event.preventDefault()}>
+  <div className="teacher-head shrink-0 border-b border-border px-4 pb-3 pt-5 pr-14">
    <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">PRACTICE WITH AJIT</p>
    <SheetTitle className="mt-1 flex items-center gap-2"><Brain className="h-5 w-5 text-primary"/>AI Teacher</SheetTitle>
    <SheetDescription className="mt-1 text-xs">Question {questionNumber}{subject?` · ${subject}`:''}</SheetDescription>
    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs"><span role="timer" aria-label="AI learning time" className="flex items-center gap-1.5 text-primary"><Clock3 className="h-4 w-4"/>AI Learning Time <strong className="tabular-nums">{formatQuestionTime(learningMs)}</strong></span><span className="text-muted-foreground">{requestCount} requests</span></div>
-  </header>
+  </div>
   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-   <div className="mb-5 flex flex-wrap gap-2">{Object.entries(TEACHER_ACTIONS).map(([action,label])=><Button key={action} size="sm" variant="outline" className="h-auto min-h-11 whitespace-normal text-left text-xs" disabled={busy||loading||!loaded} onClick={()=>void send({action:action as TeacherAction})}>{label}</Button>)}</div>
+   <div className="mb-5 flex flex-wrap gap-2">{Object.entries(TEACHER_ACTIONS).map(([action,label])=><Button key={action} size="sm" variant="outline" className="h-auto min-h-11 whitespace-normal border-primary/35 bg-primary/5 text-left text-xs hover:bg-primary/15 hover:text-foreground" disabled={busy||loading||!loaded} onClick={()=>void send({action:action as TeacherAction})}>{label}</Button>)}</div>
    {loading&&<p role="status" className="text-sm text-muted-foreground">Loading this question’s conversation…</p>}
-   <div aria-label="Teacher conversation" className="space-y-5">{messages.map(message=><article key={message.id} className={message.role==='user'?'ml-6 rounded-md border border-border bg-muted/40 p-3':'min-w-0 border-b border-border pb-4'}>
-    <p className="mb-2 text-[11px] font-semibold uppercase text-muted-foreground">{message.role==='user'?'You':'AI Teacher'}</p><Markdown text={message.content}/>
+   <div aria-label="Teacher conversation" className="space-y-5">{messages.map(message=><article key={message.id} className={message.role==='user'?'ml-6 rounded-md border border-border bg-card p-3':'teacher-answer min-w-0 pb-2'}>
+    <p className={message.role==='user'?"mb-2 text-[11px] font-semibold uppercase text-muted-foreground":"mb-2 text-[11px] font-semibold uppercase text-primary"}>{message.role==='user'?'You':'AI Teacher'}</p><Markdown text={message.content}/>
     {message.exercise&&<Exercise exercise={message.exercise}/>}
     {message.stopped&&<p className="mt-2 text-xs text-muted-foreground">Partial response</p>}
     {message.role==='assistant'&&<Button variant="ghost" size="sm" aria-label="Copy response" title="Copy response" className="mt-2 min-h-11" onClick={()=>{void navigator.clipboard.writeText(message.content).then(()=>setCopied(message.id)).catch(()=>setError('Could not copy the response.'));}}><Copy className="h-3.5 w-3.5"/>{copied===message.id?'Copied':'Copy'}</Button>}
@@ -105,7 +105,7 @@ export function AITeacherDrawer({open,onOpenChange,attemptId,questionId,question
    {error&&<div role="alert" className="mt-4 space-y-2 border-l-2 border-destructive pl-3"><p className="break-words text-sm text-destructive">{error}</p><Button variant="outline" size="sm" disabled={busy||loading} onClick={()=>void (!loaded?load():lastInput?send(lastInput):load())}><RotateCcw className="h-4 w-4"/>Retry</Button></div>}
    <div ref={end}/>
   </div>
-  <footer className="shrink-0 space-y-2 border-t border-border bg-card px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+  <div className="shrink-0 space-y-2 border-t border-border bg-card px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
    <form className="flex items-end gap-2" onSubmit={event=>{event.preventDefault();if(draft.trim())void send({message:draft.trim()});}}>
     <textarea aria-label="Ask AI Teacher" placeholder="Ask your AI Teacher anything about this question…" value={draft} maxLength={2000} rows={2} onChange={event=>setDraft(event.target.value)}
      className="min-h-11 min-w-0 flex-1 resize-none rounded-md border border-input bg-background p-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
@@ -114,6 +114,6 @@ export function AITeacherDrawer({open,onOpenChange,attemptId,questionId,question
    </form>
    <div className="flex items-center justify-between gap-1"><Button variant="ghost" className="h-auto min-h-11 min-w-0 whitespace-normal px-1 text-left text-xs" onClick={()=>onOpenChange(false)}><ArrowLeft className="h-4 w-4 shrink-0"/>Close AI Help &amp; Return to Test</Button>
     <Button size="icon" variant="ghost" className="h-11 w-11 shrink-0" aria-label="Clear conversation" title="Clear conversation" disabled={busy||loading||!loaded} onClick={()=>void clear()}><Trash2 className="h-4 w-4"/></Button></div>
-  </footer>
+  </div>
  </SheetContent></Sheet>;
 }

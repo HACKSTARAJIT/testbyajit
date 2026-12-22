@@ -8,8 +8,8 @@ import type { EngineQuestion } from "@/components/TestEngine";
 export function LiveQuestionTimer({ clock, questionId }: { clock: QuestionTimingClock; questionId: string }) {
   const milliseconds = useSyncExternalStore(clock.subscribe, () => Math.floor(clock.milliseconds(questionId) / 1000) * 1000);
   return <div role="timer" aria-label="Question time" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs text-muted-foreground">
-    <Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-    <span>Question Time</span><span className="min-w-12 text-sm font-semibold tabular-nums text-primary">{formatQuestionTime(milliseconds)}</span>
+    <Clock3 className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+    <span className="hidden min-[1500px]:inline">Question Time</span><span className="min-w-12 text-sm font-semibold tabular-nums text-foreground">{formatQuestionTime(milliseconds)}</span>
   </div>;
 }
 
@@ -64,7 +64,7 @@ export function QuestionTimeAnalysis({ questions, answers, records, section }: {
       <h3 className="text-sm font-semibold">Time by Question</h3>
       <div aria-label="Question time bar chart" className="max-h-72 space-y-2 overflow-y-auto pr-2">
         {rows.filter((row) => row.record).map((row) => <div key={row.question.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 text-xs">
-          <span>Q{row.number}</span><div className="h-3 overflow-hidden rounded-sm bg-muted"><div className={row.record?.milliseconds === overview.longest ? "h-full bg-accent" : "h-full bg-primary"}
+          <span>Q{row.number}</span><div className="h-3 overflow-hidden rounded-sm bg-muted"><div className={row.record?.milliseconds === overview.longest ? "h-full bg-copper" : "h-full bg-primary"}
             style={{ width: `${overview.longest ? (row.record?.milliseconds ?? 0) / overview.longest * 100 : 0}%` }} /></div>
           <span className="text-right tabular-nums">{formatQuestionTime(row.record?.milliseconds ?? 0)}</span>
         </div>)}

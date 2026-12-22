@@ -9,7 +9,7 @@ export function SubmitTestDialog({ open, onOpenChange, attempted, unanswered, ma
   time: string; timeLabel: string; submitting: boolean; onSubmit: () => void;
 }) {
   return <Dialog open={open} onOpenChange={value => { if (!submitting) onOpenChange(value); }}>
-    <DialogContent>
+    <DialogContent className="border-border bg-card">
       <DialogHeader>
         <DialogTitle>Submit this test?</DialogTitle>
         <DialogDescription>Your responses will be submitted for the final result. You can review solutions afterwards.</DialogDescription>

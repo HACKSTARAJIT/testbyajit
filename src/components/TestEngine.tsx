@@ -13,7 +13,7 @@ import "@/components/test-ui/ai-teacher.css";
 import { useQuestionTiming } from "@/hooks/useQuestionTiming";
 import { LiveQuestionTimer, QuestionTimeAnalysis } from "@/components/test-ui/QuestionTimeIntelligence";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
-import "@/components/test-ui/royal-cbt.css";
+import { ExitTestDialog } from "@/components/test-ui/ExitTestDialog";
 import {
   Clock, CheckCircle2, XCircle, ArrowLeft, ArrowRight, Trophy, Flag,
   Target, RotateCcw, ListChecks, Sparkles, Info, Dice5, Brain, Star, Pause, BookOpen, Lightbulb,
@@ -27,7 +27,7 @@ import {
 } from "@/lib/shuffleMode";
 
 import {
-  TestHeader, CircularTimer, Stopwatch, LivePerformancePanel, ExamProgressPanel, QuestionCard, OptionCard,
+  useTestTheme, TestHeader, CircularTimer, Stopwatch, LivePerformancePanel, ExamProgressPanel, QuestionCard, OptionCard,
   AnswerFeedback, TestBottomNav, AIAnalyzingLoader,
   ResultHero, ResultStatGrid, gradeFor, xpFor, buildInsight,
   QuestionNavigator, NavigatorPanel, TestWorkspace, FocusModeButton, useFocusMode,
@@ -151,6 +151,8 @@ export function TestEngine({
   const [submitting, setSubmitting] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [aiHelpOpen, setAIHelpOpen] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+  useTestTheme();
   const submittingRef = useRef(false);
   const savedWrong = useRef<Set<string>>(new Set());
   // Completed attempts of this test (oldest first) — each row is one attempt's history.
@@ -537,7 +539,7 @@ export function TestEngine({
               <MiniStat label="Guess %" value={`${guessStats.guessPct}%`} />
             </div>
             <p className="mt-3 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
-              <Brain className="mr-1 inline h-3.5 w-3.5 text-primary" />
+              <Brain className="mr-1 inline h-3.5 w-3.5 text-ai" />
               {guessInsight(guessStats)}
             </p>
           </div>
@@ -545,7 +547,7 @@ export function TestEngine({
 
         {userId && attemptId.current && (
           <Link to={`/analysis/${attemptId.current}`} className="block">
-            <Button className="btn-ripple w-full bg-primary text-primary-foreground shadow-lg">
+            <Button variant="outline" className="btn-ripple w-full border-ai/50 bg-ai/10 text-ai-soft hover:bg-ai/20 hover:text-ai-soft">
               <Sparkles className="mr-1 h-4 w-4" /> AJIT AI Mistake Analysis
             </Button>
           </Link>
@@ -553,7 +555,7 @@ export function TestEngine({
 
         <Button className="btn-ripple h-12 w-full text-base" onClick={openSolution}><BookOpen />View Solution</Button>
         <div className="flex flex-wrap gap-2">
-          <Button className="btn-ripple flex-1 bg-card text-foreground" onClick={() => retry(false)}>
+          <Button variant="outline" className="btn-ripple flex-1" onClick={() => retry(false)}>
             <RotateCcw className="h-4 w-4" /> Reattempt Test
           </Button>
           {result.incorrect + result.skipped > 0 && (
@@ -610,15 +612,16 @@ export function TestEngine({
     (attemptId.current ? history.findIndex((attempt) => attempt.id === attemptId.current) + 1 : 0);
 
   return (
-    <div className={cn("test-shell", !solution && "royal-cbt")} data-test-text-size={textSize.size}>
+    <div className={cn("test-shell", !solution && "cbt-live")} data-test-text-size={textSize.size}>
       {!submitted && !timing.hasLock && <div role="dialog" aria-modal="true" aria-label="Waiting for test session" className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-6">
         <div className="max-w-sm space-y-4 text-center"><p>This attempt is waiting for the active test session. Close the other tab to continue.</p><Button variant="outline" onClick={onExit}>Exit test</Button></div>
       </div>}
       <TestHeader
         royal={!solution}
-        navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} triggerClassName="royal-nav-trigger" /> : undefined}
+        navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} /> : undefined}
+        questionTimer={!solution ? <LiveQuestionTimer clock={timing.clock} questionId={q.id} /> : undefined}
         title={test.title}
-        onExit={solution ? closeSolution : isPractice && canSave ? pause : onExit}
+        onExit={solution ? closeSolution : () => setConfirmExit(true)}
         current={current + 1}
         total={sessionQs.length}
         progress={((current + 1) / sessionQs.length) * 100}
@@ -689,7 +692,7 @@ export function TestEngine({
         }
       />
 
-      <div className={!solution ? "royal-workspace" : undefined}>
+      <div className={!solution ? "cbt-workspace" : undefined}>
       <TestWorkspace
         showSidebar={solution && !focus}
         sidebar={
@@ -764,8 +767,7 @@ export function TestEngine({
             <Badge variant="secondary" className="gap-1 text-[11px]"><BookOpen className="h-3 w-3" /> Solution Mode</Badge>
           ) :
             <div className="flex flex-wrap items-center justify-end gap-1">
-              <LiveQuestionTimer clock={timing.clock} questionId={q.id} />
-              {isPractice && <Button variant="outline" className="min-h-11 gap-1.5 px-2.5 text-xs" aria-label="AI Help" title="AI Help"
+              {isPractice && <Button variant="outline" className="min-h-11 gap-1.5 border-ai/50 bg-ai/10 px-2.5 text-xs font-semibold text-ai-soft hover:bg-ai/20 hover:text-ai-soft" aria-label="AI Help" title="AI Help"
                 disabled={pausing || submitting || !timing.hasLock}
                 onClick={() => { clearTimeout(autoAdvance.current); timing.stop(); setAIHelpOpen(true); }}>
                 <Brain className="h-4 w-4" /> AI HELP
@@ -921,7 +923,7 @@ export function TestEngine({
         ) : (
           <Button
             variant="outline"
-            className={cn("h-12 min-w-0 rounded-md px-1 text-xs md:px-4 md:text-sm", marked[q.id] === "review" && "border-accent/60 bg-accent/10 text-accent")}
+            className={cn("h-12 min-w-0 rounded-md border-warning/45 bg-warning/5 px-1 text-xs text-warning hover:bg-warning/15 hover:text-warning md:px-4 md:text-sm", marked[q.id] === "review" && "border-warning bg-warning/20")}
             onClick={() => toggleMark("review")}
           >
             <Flag className="h-4 w-4" /> Review &amp; Mark
@@ -951,6 +953,13 @@ export function TestEngine({
         marked={Object.values(marked).filter(Boolean).length}
         time={formatAttemptTime(isPractice ? elapsed : secondsLeft)} timeLabel={isPractice ? "Time Taken" : "Time Left"}
         submitting={submitting} onSubmit={() => { void submit(); }} />
+      <ExitTestDialog open={confirmExit && !solution} onOpenChange={setConfirmExit} busy={pausing}
+        description={isPractice && canSave
+          ? "Your progress will be saved and this test will close. Resume it later from the test page, from the same question."
+          : canSave
+            ? "This test will not be submitted. Answers saved so far stay with this attempt, which you can resume from the test page."
+            : "This test will close without being submitted, and this session is not being saved."}
+        onExit={() => { if (isPractice && canSave) void pause(); else onExit(); }} />
       {isPractice && !submitted && aiHelpOpen && <AITeacherDrawer key={`${timingSessionId}:${q.id}`} open={aiHelpOpen} onOpenChange={setAIHelpOpen}
         attemptId={timingSessionId} questionId={q.id} questionNumber={current + 1} subject={test.subjectName || test.test_part}
         userId={userId} active={!submitting && !pausing && timing.hasLock} ready={() => persist("in_progress")} />}

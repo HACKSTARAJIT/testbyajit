@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Brain, Loader2, TrendingUp, Pause, Play, Bookmark, LogOut } from "lucide-react";
@@ -13,6 +14,7 @@ import { recordAppTestMistakePractice } from "@/lib/appTestMistakes";
 import { useFeedbackFX } from "@/hooks/useFeedbackFX";
 import { useAnswerCelebration } from "@/hooks/useAnswerCelebration";
 import { FireworksSoundControl } from "@/components/test-ui/AnswerCelebration";
+import { ExitTestDialog } from "@/components/test-ui/ExitTestDialog";
 import { ShuffleModeSetting } from "@/components/test-ui/ShuffleModeSetting";
 import {
   shuffleArray, buildOptionOrder, displayLetter, OPTION_LETTERS, type OptionLetter,
@@ -22,7 +24,7 @@ import {
   TestHeader, LivePerformancePanel, QuestionCard, OptionCard, AnswerFeedback,
   TestBottomNav, AIAnalyzingLoader, ResultHero, ResultStatGrid,
   gradeFor, xpFor, buildInsight, QuestionNavigator, NavigatorPanel, TestWorkspace,
-  FocusModeButton, useFocusMode, TestTextSizeControl, useTestTextSize, type NavItemStatus,
+  FocusModeButton, useFocusMode, useTestTheme, Stopwatch, TestTextSizeControl, useTestTextSize, type NavItemStatus,
 } from "@/components/test-ui/PremiumTestUI";
 
 
@@ -79,6 +81,8 @@ export function PracticeRunner({
   const fx = useFeedbackFX();
   const { focus, toggle: toggleFocus } = useFocusMode();
   const textSize = useTestTextSize();
+  const [leaving, setLeaving] = useState(false);
+  useTestTheme();
   const celebration = useAnswerCelebration(questions[idx]?.id, started && !paused && !finished);
 
 
@@ -347,20 +351,20 @@ export function PracticeRunner({
           <div className="test-glass rounded-lg p-5">
             <h2 className="text-lg font-bold">{title}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              {allQuestions.length} questions · ⚡ Practice Mode
+              {allQuestions.length} questions · Practice Mode
             </p>
           </div>
 
           {resumable && !sessionLoading && (
             <div className="test-glass rounded-lg border border-primary/40 p-5">
-              <p className="text-sm font-bold">⏸ Paused Test</p>
+              <p className="flex items-center gap-2 text-sm font-bold text-primary"><Pause className="h-4 w-4" />Paused Test</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Question {Math.min((resumable.current_index ?? 0) + 1, allQuestions.length)} of{" "}
                 {resumable.question_ids?.length || allQuestions.length} ·{" "}
                 {formatClock(resumable.elapsed_seconds ?? 0)} spent
               </p>
               <Button
-                className="mt-3 h-11 w-full rounded-lg bg-primary text-foreground"
+                className="mt-3 h-11 w-full rounded-lg"
                 onClick={() => resumeSession(resumable)}
               >
                 <Play className="mr-2 h-4 w-4" /> Resume Test
@@ -370,7 +374,7 @@ export function PracticeRunner({
 
           <ShuffleModeSetting value={shuffle} onChange={setShuffle} />
           <Button
-            className="h-12 w-full rounded-lg bg-primary text-foreground"
+            className="h-12 w-full rounded-lg"
             onClick={() => beginSession(shuffle)}
           >
             {resumable ? "START NEW TEST" : "START TEST"}
@@ -408,7 +412,7 @@ export function PracticeRunner({
                   Continue Test
                 </Button>
                 <Button
-                  className="h-11 rounded-lg bg-primary text-foreground"
+                  className="h-11 rounded-lg"
                   onClick={async () => { await persist("paused"); onExit(); }}
                 >
                   Exit &amp; Save
@@ -417,7 +421,7 @@ export function PracticeRunner({
             </div>
           ) : (
             <div className="grid gap-3">
-              <Button className="h-12 rounded-lg bg-primary text-foreground" onClick={resumeFromPause}>
+              <Button className="h-12 rounded-lg" onClick={resumeFromPause}>
                 <Play className="mr-2 h-4 w-4" /> Resume Test
               </Button>
               <Button variant="secondary" className="h-12 rounded-lg" onClick={() => setConfirmExit(true)}>
@@ -464,23 +468,23 @@ export function PracticeRunner({
         {/* AJIT AI — integrated, no separate page */}
         <div className="test-glass space-y-3 p-5">
           <div className="flex items-center gap-2">
-            <Brain className="h-4 w-4 text-primary" />
+            <Brain className="h-4 w-4 text-ai" />
             <h3 className="text-sm font-bold">AJIT AI</h3>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <Button
-              className="rounded-lg bg-primary text-foreground" disabled={!attempt || aiBusy !== null}
+              className="rounded-lg" disabled={!attempt || aiBusy !== null}
               onClick={() => runAI("analyze")}
             >
               {aiBusy === "analyze" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Brain className="mr-2 h-4 w-4" />}
-              🧠 Analyze My Performance
+              Analyze My Performance
             </Button>
             <Button
               variant="secondary" className="rounded-lg" disabled={!attempt || aiBusy !== null}
               onClick={() => runAI("compare")}
             >
               {aiBusy === "compare" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <TrendingUp className="mr-2 h-4 w-4" />}
-              📈 Compare With Previous
+              Compare With Previous
             </Button>
           </div>
           {aiError && <p className="text-xs text-destructive">{aiError}</p>}
@@ -488,12 +492,12 @@ export function PracticeRunner({
             <div className="whitespace-pre-wrap rounded-lg bg-muted/50 p-4 text-sm leading-relaxed">{analysis}</div>
           )}
           {comparison && (
-            <div className="whitespace-pre-wrap rounded-lg bg-primary/10 p-4 text-sm leading-relaxed">{comparison}</div>
+            <div className="whitespace-pre-wrap rounded-lg border border-ai/30 bg-ai/10 p-4 text-sm leading-relaxed">{comparison}</div>
           )}
         </div>
 
         <div className="test-glass p-4">
-          <p className="font-semibold">🔁 Questions to Revise Again ({stats.revise.length})</p>
+          <p className="font-semibold">Questions to Revise Again ({stats.revise.length})</p>
           {stats.revise.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">Nothing pending — all correct!</p>
           ) : (
@@ -512,7 +516,7 @@ export function PracticeRunner({
 
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" className="h-12 rounded-lg" onClick={onExit}>Back</Button>
-          <Button className="h-12 rounded-lg bg-primary text-foreground" onClick={restart}>
+          <Button className="h-12 rounded-lg" onClick={restart}>
             <RotateCcw className="mr-2 h-4 w-4" /> Practice Again
           </Button>
         </div>
@@ -544,11 +548,13 @@ export function PracticeRunner({
     <div className="test-shell" data-test-text-size={textSize.size}>
       <TestHeader
         title={title}
-        onExit={onExit}
+        onExit={() => setLeaving(true)}
         current={idx + 1}
         total={questions.length}
         progress={((idx + (revealed ? 1 : 0)) / questions.length) * 100}
-        subtitle={`${shuffle ? "⚡ Practice Mode · 🔀 Shuffled" : "⚡ Practice Mode"} · ⏱ ${formatClock(clock)}`}
+        subtitle={shuffle ? "Practice Mode · Shuffled" : "Practice Mode"}
+        timer={<Stopwatch seconds={clock} />}
+        timerLabel="Time Taken"
         section={chapter || subject}
         textSizeControl={<TestTextSizeControl {...textSize} />}
         mobileTools={
@@ -576,8 +582,8 @@ export function PracticeRunner({
             <FireworksSoundControl enabled={celebration.soundEnabled} onToggle={celebration.toggleSound} />
             <Button
               size="sm"
-              variant="secondary"
-              className="h-9 rounded-xl px-3"
+              variant="outline"
+              className="h-11 rounded-md px-3"
               onClick={pauseTest}
               aria-label="Pause Test"
             >
@@ -673,7 +679,7 @@ export function PracticeRunner({
         <Button variant="outline" className="h-12 min-w-0 rounded-md px-2" disabled={idx === 0} onClick={() => setIdx((i) => i - 1)}>
           Previous
         </Button>
-        <Button variant={isMarked ? "secondary" : "outline"} className="h-12 min-w-0 rounded-md px-1 text-xs md:px-3 md:text-sm" onClick={() => toggleMark(q.id)}>
+        <Button variant="outline" aria-pressed={isMarked} className={cn("h-12 min-w-0 rounded-md border-warning/45 bg-warning/5 px-1 text-xs text-warning hover:bg-warning/15 hover:text-warning md:px-3 md:text-sm", isMarked && "border-warning bg-warning/20")} onClick={() => toggleMark(q.id)}>
           <Bookmark className="h-4 w-4" /> Review &amp; Mark
         </Button>
 
@@ -687,6 +693,8 @@ export function PracticeRunner({
           </Button>
         )}
       </TestBottomNav>
+      <ExitTestDialog open={leaving} onOpenChange={setLeaving} onExit={onExit}
+        description="This practice session will close. To keep your exact place, choose Continue Test and use Pause before leaving." />
       {fx.overlay}
     </div>
   );
