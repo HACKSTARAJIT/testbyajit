@@ -8,7 +8,7 @@ vi.mock("@/components/test-ui/TopAccuracyRanking", () => ({ TopAccuracyRanking: 
 vi.mock("@/components/test-ui/RepeatMistakePanel", () => ({ RepeatMistakePanel: () => null }));
 afterEach(cleanup);
 
-describe("Royal CBT state preservation", () => {
+describe("Live CBT state preservation", () => {
   it("preserves an Exam response and review flag across navigator, reading and focus controls", () => {
     window.scrollTo = vi.fn();
     render(<MemoryRouter><TestEngine test={{ id: "test", title: "CBT", duration_minutes: 30 }}

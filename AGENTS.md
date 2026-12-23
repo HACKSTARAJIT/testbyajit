@@ -13,7 +13,7 @@
 - Keep the submission confirmation presentational and delegate saving to the existing engine; automatic Exam submission bypasses only the dialog, never persistence.
 - Define both application palettes in global HSL tokens and reuse the shared shell and test UI; consistent surfaces must not introduce a second engine or record writes.
 
-- Apply the Royal CBT theme only through the active TestEngine opt-in class and explicitly themed portals; shared result, solution and mistake screens must retain their existing presentation.
+- Theme every test surface (live test, results, solutions, mistake practice, AI Teacher, test dialogs) only through the body-level Imperial Jewel token scope set by the shared test-theme hook; one central palette keeps portals consistent and leaves non-test modules on the app theme.
 - Keep active question milliseconds in the existing attempt snapshot, with a monotonic single-segment clock and serialized cumulative checkpoints; the same state supplies live display and selected-attempt analysis without a second engine.
 - Hold a browser session lock per attempt while timing, and cache only cumulative durations (never segment timestamps); this prevents same-browser double counting and excludes time between sessions.
 - Keep AI Teacher in the mounted Practice engine, validating owner, active mode and question membership on the server; isolated teacher sessions and native streams reuse the provider registry without exposing Exam answers.
