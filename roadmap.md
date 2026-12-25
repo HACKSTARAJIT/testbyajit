@@ -1,5 +1,8 @@
 
 ## Current tasks
+- [x] Apply the test-only Imperial Jewel palette to Practice/Exam, results, solutions, mistake practice, test dialogs and AI Teacher without changing data or engine logic
+- [x] Verify nine requested widths, neutral Exam answers, navigation/review preservation, Practice feedback, AI drawer return, read-only solutions and theme cleanup; 81 regression tests passed
+- [ ] Verify Imperial Jewel on physical Android and real image/diagram questions, plus live mistake-practice pause/resume and AI streaming — not covered by read-only visual checks
 - [x] Integrate a secure Practice-only AI Teacher drawer using existing providers, question-specific conversations and separate learning time
 - [x] Verify AI teaching, mode/ownership rejection, timer separation, resume and mobile state preservation
 - [x] Add live, accumulated question timing with private attempt persistence and foreground/session handling

@@ -618,7 +618,7 @@ export function TestEngine({
       </div>}
       <TestHeader
         royal={!solution}
-        navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} /> : undefined}
+        navigator={!solution ? <QuestionNavigator royal total={sessionQs.length} current={current} statusFor={navStatus} hideCorrectness={mode === "exam"} onJump={goto} triggerClassName="gap-1 px-2 text-xs" /> : undefined}
         questionTimer={!solution ? <LiveQuestionTimer clock={timing.clock} questionId={q.id} /> : undefined}
         title={test.title}
         onExit={solution ? closeSolution : () => setConfirmExit(true)}

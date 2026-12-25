@@ -568,6 +568,10 @@ export function PracticeRunner({
             />
             <TestTextSizeControl {...textSize} compact />
             <FireworksSoundControl enabled={celebration.soundEnabled} onToggle={celebration.toggleSound} />
+            <Button variant="outline" className="h-11 gap-1.5" onClick={pauseTest} aria-label="Pause Test">
+              <Pause className="h-4 w-4" /> Pause
+            </Button>
+            <FocusModeButton focus={focus} onToggle={toggleFocus} />
           </>
         }
         stats={{
