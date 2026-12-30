@@ -16,6 +16,10 @@ import { extractTextFromFile } from "@/lib/extractText";
 import { loadTestWithQuestions } from "@/lib/testLoader";
 import { TestEngine, type EngineQuestion } from "@/components/TestEngine";
 
+import { AdvancedMathsImporter } from "./AdvancedMathsImporter";
+import { mathsIssues, type MathsQuestion } from "@/lib/advancedMathsParser";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+
 const LETTERS = ["A", "B", "C", "D"] as const;
 const EXAMPLE = `1. What is the capital of India?
 A. Mumbai
@@ -31,7 +35,18 @@ C. Mars
 D. Jupiter
 Answer: C`;
 
-export function AITestGenerator({ subjects, chapters, reload }: any) {
+export function AITestGenerator(props: any) {
+  return <Tabs defaultValue="standard" className="space-y-4">
+    <TabsList className="grid h-auto w-full grid-cols-2">
+      <TabsTrigger value="standard" className="whitespace-normal">Standard MCQ Format</TabsTrigger>
+      <TabsTrigger value="maths" className="whitespace-normal">Advanced Maths Format</TabsTrigger>
+    </TabsList>
+    <TabsContent value="standard" forceMount className="data-[state=inactive]:hidden"><TestGeneratorFlow {...props} /></TabsContent>
+    <TabsContent value="maths" forceMount className="data-[state=inactive]:hidden"><TestGeneratorFlow {...props} advanced /></TabsContent>
+  </Tabs>;
+}
+
+function TestGeneratorFlow({ subjects, chapters, reload, advanced = false }: any) {
   const [step, setStep] = useState<"input" | "preview">("input");
   const [rawText, setRawText] = useState("");
   const [extracting, setExtracting] = useState(false);
@@ -108,7 +123,9 @@ export function AITestGenerator({ subjects, chapters, reload }: any) {
     if (!subjectId) return toast.error("Select a subject");
     if (!testName.trim()) return toast.error("Enter a test name");
     if (questions.length === 0) return toast.error("No questions to publish");
-    const bad = questions.filter((q) => !q.question.trim() || !q.correct_option || !q.option_a || !q.option_b);
+    const bad = questions.filter((q) => advanced
+      ? mathsIssues({ ...q, chapter: "", set: "", asked: "", exams: "", selected: true, sourceIssues: [] } as MathsQuestion).length > 0
+      : !q.question.trim() || !q.correct_option || !q.option_a || !q.option_b);
     if (bad.length > 0) return toast.error(`${bad.length} question(s) missing text/options/answer. Fix them first.`);
 
     setPublishing(true);
@@ -142,6 +159,7 @@ export function AITestGenerator({ subjects, chapters, reload }: any) {
         explanation: q.explanation?.trim() || null,
         marks: perQ,
         sort_order: idx,
+        ...(advanced ? { chapter_id: chapterId || null, content: { advanced_maths: (q as any).import_metadata } } : {}),
       }));
 
       // insert in batches to support very large imports (1000+)
@@ -246,6 +264,7 @@ export function AITestGenerator({ subjects, chapters, reload }: any) {
               <Summary label="Total Questions" value={String(questions.length)} />
               <Summary label="Total Marks" value={totalMarks || String(questions.length)} />
               <Summary label="Status" value={missing > 0 ? "Not ready" : "Ready to publish"} />
+              {advanced && <p className="col-span-full text-xs text-muted-foreground">Source chapter/set, asked frequency and exam names stay attached to each question. Choose the matching existing chapter above; no existing questions are overwritten.</p>}
             </div>
           </CardContent>
         </Card>
@@ -319,6 +338,15 @@ export function AITestGenerator({ subjects, chapters, reload }: any) {
     );
   }
 
+  if (advanced && !published) return <AdvancedMathsImporter onConfirm={(qs, chapter, set) => {
+    setQuestions(qs);
+    const matching = chapters.filter((c: any) => c.name === chapter);
+    if (matching.length === 1) { setSubjectId(matching[0].subject_id); setChapterId(matching[0].id); }
+    else { setSubjectId(""); setChapterId(""); }
+    setTestName([chapter, set ? `Set ${set}` : ""].filter(Boolean).join(" — "));
+    setTestPart(set); setTotalMarks(String(qs.length)); setStep("preview");
+  }} />;
+
   return (
     <div className="space-y-4">
     {published && (
@@ -341,7 +369,7 @@ export function AITestGenerator({ subjects, chapters, reload }: any) {
         </CardContent>
       </Card>
     )}
-    <Card>
+    {!advanced && <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Sparkles className="h-5 w-5 text-secondary" /> AI Test Generator
@@ -387,7 +415,7 @@ Explanation: (optional)`}</pre>
           <Sparkles className="mr-1 h-4 w-4" /> Detect Questions & Preview
         </Button>
       </CardContent>
-    </Card>
+    </Card>}
     </div>
   );
 }

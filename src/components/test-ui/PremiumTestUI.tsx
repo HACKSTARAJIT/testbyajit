@@ -1,3 +1,4 @@
+import { MathsText } from "../MathsText";
 import { ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -288,7 +289,7 @@ export function QuestionCard({
         )}
         {actions && <div className="ml-auto max-w-full">{actions}</div>}
       </div>
-      <p className="test-question-text break-words font-semibold">{question}</p>
+      <p className="test-question-text break-words font-semibold"><MathsText text={question} /></p>
       <div className="test-supporting-content mt-5 space-y-3">{children}</div>
     </section>
 
@@ -348,7 +349,7 @@ export function OptionCard({
         {letter}
       </span>
 
-      <span className="min-w-0 flex-1"><span className="test-option-text block break-words">{text}</span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-success" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="test-option-text block break-words"><MathsText text={text} /></span>{answerLabel && <span className={cn("mt-1 block text-xs font-semibold", state === "answer" ? "text-success" : state === "correct" ? "text-success" : state === "wrong" ? "text-destructive" : "text-muted-foreground")}>{answerLabel}</span>}</span>
       {state === "answer" && <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />}
       {state === "correct" && <CheckCircle2 className="answer-status-icon h-5 w-5 shrink-0 text-success" />}
       {state === "wrong" && <XCircle className="answer-status-icon h-5 w-5 shrink-0 text-destructive" />}
@@ -422,7 +423,7 @@ export function AnswerFeedback({
         </span>
       </div>
       {explanation && (
-        <InsightCard icon={Lightbulb} title="Explanation" defaultOpen>{explanation}</InsightCard>
+        <InsightCard icon={Lightbulb} title="Explanation" defaultOpen><MathsText text={explanation} /></InsightCard>
       )}
       {trick && <InsightCard icon={Zap} title="Shortcut Trick" tone="warning">{trick}</InsightCard>}
       {concept && <InsightCard icon={Sparkles} title="Important Concept">{concept}</InsightCard>}
