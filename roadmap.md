@@ -2,7 +2,7 @@
 ## Current tasks
 - [ ] Add isolated Advanced Maths parser, metadata mapping and editable review beside unchanged Standard MCQ uploads
 - [ ] Verify standard and advanced imports, maths rendering and existing publishing integration
-- [ ] Verify the owner’s real HTML layout — awaiting a sample file
+- [ ] Verify revised text-only Maths template, batch selectors and explicit import flow
 - [x] Apply the test-only Imperial Jewel palette to Practice/Exam, results, solutions, mistake practice, test dialogs and AI Teacher without changing data or engine logic
 - [x] Verify nine requested widths, neutral Exam answers, navigation/review preservation, Practice feedback, AI drawer return, read-only solutions and theme cleanup; 81 regression tests passed
 - [ ] Verify Imperial Jewel on physical Android and real image/diagram questions, plus live mistake-practice pause/resume and AI streaming — not covered by read-only visual checks
