@@ -1,5 +1,8 @@
 
 ## Current tasks
+- [ ] Add separate hierarchical Tests/PDFs Content Management with search, breadcrumbs and responsive actions
+- [ ] Add admin-only atomic test editing and history-safe test/PDF removal and replacement
+- [ ] Verify management navigation, editing, confirmation and authorization without altering existing student data
 - [ ] Add isolated Advanced Maths parser, metadata mapping and editable review beside unchanged Standard MCQ uploads
 - [ ] Verify standard and advanced imports, maths rendering and existing publishing integration
 - [ ] Verify revised text-only Maths template, batch selectors and explicit import flow

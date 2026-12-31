@@ -159,7 +159,7 @@ function TestGeneratorFlow({ subjects, chapters, reload, advanced = false }: any
         explanation: q.explanation?.trim() || null,
         marks: perQ,
         sort_order: idx,
-        ...(advanced ? { chapter_id: chapterId || null, content: { advanced_maths: (q as any).import_metadata } } : {}),
+        ...(advanced ? { chapter_id: chapterId || null, content: { advanced_maths: { ...(q as any).import_metadata, chapter: chapterName || "", set: testPart } } } : {}),
       }));
 
       // insert in batches to support very large imports (1000+)
@@ -264,7 +264,7 @@ function TestGeneratorFlow({ subjects, chapters, reload, advanced = false }: any
               <Summary label="Total Questions" value={String(questions.length)} />
               <Summary label="Total Marks" value={totalMarks || String(questions.length)} />
               <Summary label="Status" value={missing > 0 ? "Not ready" : "Ready to publish"} />
-              {advanced && <p className="col-span-full text-xs text-muted-foreground">Source chapter/set, asked frequency and exam names stay attached to each question. Choose the matching existing chapter above; no existing questions are overwritten.</p>}
+              {advanced && <p className="col-span-full text-xs text-muted-foreground">Selected chapter/set, asked frequency and exam names stay attached to each question. No existing questions are overwritten.</p>}
             </div>
           </CardContent>
         </Card>
@@ -338,13 +338,16 @@ function TestGeneratorFlow({ subjects, chapters, reload, advanced = false }: any
     );
   }
 
-  if (advanced && !published) return <AdvancedMathsImporter onConfirm={(qs, chapter, set) => {
-    setQuestions(qs);
-    const matching = chapters.filter((c: any) => c.name === chapter);
-    if (matching.length === 1) { setSubjectId(matching[0].subject_id); setChapterId(matching[0].id); }
-    else { setSubjectId(""); setChapterId(""); }
-    setTestName([chapter, set ? `Set ${set}` : ""].filter(Boolean).join(" — "));
-    setTestPart(set); setTotalMarks(String(qs.length)); setStep("preview");
+  if (advanced && !published) return <AdvancedMathsImporter batchReady={Boolean(subjectId && chapterId)} selectors={
+    <div className="grid gap-3 sm:grid-cols-3">
+      <div><Label>Subject *</Label><Select value={subjectId} onValueChange={v => { setSubjectId(v); setChapterId(""); }}><SelectTrigger aria-label="Maths subject"><SelectValue placeholder="Select subject" /></SelectTrigger><SelectContent>{subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
+      <div><Label>Chapter *</Label><Select value={chapterId} onValueChange={setChapterId} disabled={!subjectId}><SelectTrigger aria-label="Maths chapter"><SelectValue placeholder="Select chapter" /></SelectTrigger><SelectContent>{subjChapters.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+      <div><Label htmlFor="maths-batch-set">Set / Test Part (optional)</Label><Input id="maths-batch-set" value={testPart} onChange={e => setTestPart(e.target.value)} placeholder="Uses existing Test Part" /></div>
+    </div>
+  } onConfirm={qs => {
+    setQuestions(qs.map(q => ({ ...q, import_metadata: { ...(q as any).import_metadata, chapter: chapterName || "", set: testPart } })));
+    setTestName([chapterName, testPart].filter(Boolean).join(" — "));
+    setTotalMarks(String(qs.length)); setStep("preview");
   }} />;
 
   return (

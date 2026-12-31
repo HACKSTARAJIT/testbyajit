@@ -1859,6 +1859,7 @@ export type Database = {
       }
       pdfs: {
         Row: {
+          archived_at: string | null
           chapter_id: string | null
           created_at: string
           description: string | null
@@ -1869,6 +1870,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           chapter_id?: string | null
           created_at?: string
           description?: string | null
@@ -1878,6 +1880,7 @@ export type Database = {
           title: string
         }
         Update: {
+          archived_at?: string | null
           chapter_id?: string | null
           created_at?: string
           description?: string | null
@@ -3912,6 +3915,16 @@ export type Database = {
           email: string
           user_id: string
         }[]
+      }
+      admin_save_content_test: {
+        Args: {
+          p_description: string
+          p_published: boolean
+          p_questions: Json
+          p_test_id: string
+          p_title: string
+        }
+        Returns: undefined
       }
       arrange_cgl_tasks: {
         Args: { _date: string; _placements: Json }

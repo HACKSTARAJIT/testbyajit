@@ -1,14 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { parseAdvancedMaths, parseMathsHtml, mathsIssues, mathsStats, mathsImportQuestion } from '@/lib/advancedMathsParser';
+import { parseAdvancedMaths, ADVANCED_MATHS_TEMPLATE, mathsIssues, mathsStats, mathsImportQuestion } from '@/lib/advancedMathsParser';
 import { parseMCQs } from '@/lib/mcqParser';
 import { MathsText } from '@/components/MathsText';
 import { AdvancedMathsImporter } from '@/components/AdvancedMathsImporter';
 import { vi } from 'vitest';
 vi.mock('@/lib/extractText', () => ({ extractTextFromFile: vi.fn() }));
-const source = String.raw`Chapter: बीजगणित
-Set: 2
-1. समीकरण \(x^2+5x+6=0\) का मूल क्या है?
+const source = String.raw`1. समीकरण \(x^2+5x+6=0\) का मूल क्या है?
 Asked: 5 Times
 Exams: RRB NTPC, RRB JE
 A. -2
@@ -19,8 +17,8 @@ Answer: A
 Explanation: मूल \(-2\) है।`;
 describe('Advanced Maths import rules', () => {
  it('preserves original Hindi, symbols, metadata, answers and explanation', () => {
-  const q = parseAdvancedMaths(source)[0]; expect(mathsIssues(q)).toEqual([]); expect(q.correct_option).toBe('A'); expect(q.option_a).toBe('-2'); expect(q.chapter).toBe('बीजगणित'); expect(q.set).toBe('2'); expect(q.asked).toBe('5 Times'); expect(q.exams).toBe('RRB NTPC, RRB JE'); expect(q.question).toContain(String.raw`\(x^2+5x+6=0\)`);
-  expect(mathsImportQuestion(q).import_metadata).toEqual({format:'advanced_maths',chapter:'बीजगणित',set:'2',asked_frequency:'5 Times',exam_names:'RRB NTPC, RRB JE'});
+  const q = parseAdvancedMaths(source)[0]; expect(mathsIssues(q)).toEqual([]); expect(q.correct_option).toBe('A'); expect(q.option_a).toBe('-2'); expect(q.chapter).toBe(''); expect(q.set).toBe(''); expect(q.asked).toBe('5 Times'); expect(q.exams).toBe('RRB NTPC, RRB JE'); expect(q.question).toContain(String.raw`\(x^2+5x+6=0\)`);
+  expect(mathsImportQuestion(q).import_metadata).toEqual({format:'advanced_maths',chapter:'',set:'',asked_frequency:'5 Times',exam_names:'RRB NTPC, RRB JE'});
  });
  it('retains incomplete questions instead of discarding them; never guesses answers', () => {
   const qs = parseAdvancedMaths('1. अधूरा प्रश्न\nA. 1\n2. हिन्दी प्रश्न\nA. 1\nB. 2\nC. 3\nD. 4\nAnswer: 2'); expect(qs).toHaveLength(2); expect(qs[1].correct_option).toBe(''); expect(mathsStats(qs).missingAnswers).toBe(2); expect(() => mathsImportQuestion(qs[0])).toThrow();
@@ -31,15 +29,17 @@ describe('Advanced Maths import rules', () => {
  it('detects duplicates, invalid notation and missing fourth option', () => {
   const q = parseAdvancedMaths(source)[0]; expect(mathsStats([q,q]).duplicates).toBe(2); expect(mathsIssues({...q,option_d:''})).toContain('Missing option D'); expect(mathsIssues({...q,question:String.raw`हिन्दी \(\frac{2}\)`})).toContain('Invalid mathematical notation');
  });
- it('extracts structural HTML without English, navigation, timers or scripts', () => {
-  const html = `<nav>BUY NOW</nav><script>alert(1)</script><div class="timer">99</div><section data-question data-chapter="बीजगणित" data-set="2" data-answer="C"><div data-field="question-hi">हिन्दी 2<sup>3</sup> कितना है?</div><div lang="en">English question</div><div data-field="asked">7 Times</div><div data-field="exams">SSC</div>${['A','B','C','D'].map((l,i) => `<div data-option="${l}"><span lang="hi">${i+6}</span><span lang="en">English option</span></div>`).join('')}<div data-field="explanation-hi">उत्तर 8</div></section>`;
-  const q = parseMathsHtml(html)[0]; expect(q.question).toBe('हिन्दी 2^{3} कितना है?'); expect(q.option_c).toBe('8'); expect(q.correct_option).toBe('C'); expect(q.asked).toBe('7 Times'); expect(JSON.stringify(q)).not.toMatch(/BUY NOW|English|alert|99/);
+ it('keeps consecutive numbered questions separate with optional fields absent', () => {
+  const qs = parseAdvancedMaths(source + '\n\n2. हिन्दी प्रश्न\nA. ₹1\nB. ₹2\nC. ₹3\nD. ₹4\nAnswer: D');
+  expect(qs).toHaveLength(2); expect(qs[1].asked).toBe(''); expect(qs[1].exams).toBe(''); expect(qs[1].explanation).toBe(''); expect(qs[1].correct_option).toBe('D'); expect(qs[0].explanation).not.toContain('हिन्दी प्रश्न');
  });
- it('flags unknown HTML and retains English-only records for review', () => {
-  expect(parseMathsHtml('<nav>Site</nav><main>Unknown</main>')[0].sourceIssues[0]).toMatch(/Unrecognized/); expect(mathsIssues(parseMathsHtml('<div data-question><p class="question-text" lang="en">English only</p></div>')[0])).toContain('Missing Hindi question');
+ it('copies the exact blank template without chapter or set', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  render(<AdvancedMathsImporter onConfirm={vi.fn()}/>); fireEvent.click(screen.getByRole('button', {name:'Copy Format'}));
+  expect(writeText).toHaveBeenCalledWith('1. [प्रश्न हिंदी में]\n\nAsked: [Number] Times\nExams: [Exam Names]\n\nA. [Option A]\nB. [Option B]\nC. [Option C]\nD. [Option D]\n\nAnswer: [A/B/C/D]\n\nExplanation: [Optional]'); expect(ADVANCED_MATHS_TEMPLATE).not.toMatch(/Chapter|Set/);
  });
- it('preserves TeX annotations rather than duplicated rendered glyphs', () => {
-  const q = parseMathsHtml(String.raw`<div data-question><div data-field="question-hi">हिन्दी <span class="katex"><span>garbled</span><annotation encoding="application/x-tex">\frac{3}{5}</annotation></span></div></div>`)[0]; expect(q.question).toBe(String.raw`हिन्दी \(\frac{3}{5}\)`);
+ it('flags English prose in options while retaining numeric and algebraic values', () => {
+  const q = parseAdvancedMaths(source)[0]; expect(mathsIssues({...q, option_a:'None of these'})).toContain('Use Hindi-only question and options (maths symbols and units are allowed)'); expect(mathsIssues({...q, option_a:'x² + 3 cm'})).toEqual([]);
  });
  it('standard parser remains independently compatible', () => {
   const q = parseMCQs('1. Capital of India?\nA. Mumbai\nB. Delhi\nC. Chennai\nD. Kolkata\nAnswer: B')[0]; expect(q.correct_option).toBe('B'); expect(q.question).toBe('Capital of India?'); expect(q).not.toHaveProperty('asked');
@@ -49,7 +49,7 @@ describe('Advanced Maths import rules', () => {
  });
  it('supports manual correction, selection and explicit confirmation', () => {
   const confirm = vi.fn(); render(<AdvancedMathsImporter onConfirm={confirm}/>);
-  fireEvent.change(screen.getByLabelText('Paste Advanced Maths text'),{target:{value:source.replace('Answer: A','Answer: ?')}}); fireEvent.click(screen.getByRole('button',{name:'Detect Maths Questions & Preview'}));
-  const next = screen.getByRole('button',{name:'Confirm selected questions & Continue to test setup'}); expect(next).toBeDisabled(); fireEvent.click(screen.getByRole('button',{name:'Correct answer C'})); expect(next).toBeEnabled(); fireEvent.click(next); expect(confirm.mock.calls[0][0][0].correct_option).toBe('C');
+  fireEvent.change(screen.getByLabelText('Paste Advanced Maths text'),{target:{value:source.replace('Answer: A','Answer: ?')}}); fireEvent.click(screen.getByRole('button',{name:'Preview Questions'}));
+  const next = screen.getByRole('button',{name:'Confirm Import'}); expect(next).toBeDisabled(); fireEvent.click(screen.getByRole('button',{name:'Correct answer C'})); expect(next).toBeEnabled(); fireEvent.click(next); expect(confirm.mock.calls[0][0][0].correct_option).toBe('C');
  });
 });
