@@ -19,3 +19,4 @@
 - Keep AI Teacher in the mounted Practice engine, validating owner, active mode and question membership on the server; isolated teacher sessions and native streams reuse the provider registry without exposing Exam answers.
 - Pause the existing question clock while the teacher is open and use the same monotonic clock class for separate learning checkpoints; assistance never changes scores, answers or the overall timer.
 - Version teacher conversation writes independently of learning checkpoints; stale responses must not undo Clear or silently fail to persist.
+- Keep Content Management on the existing catalog with admin-only atomic test saves and non-destructive unpublishing/PDF archival; cascade deletion would erase attempts, and retained files protect shared references.

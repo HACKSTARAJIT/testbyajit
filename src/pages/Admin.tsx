@@ -57,6 +57,7 @@ export default function Admin() {
           <TabsTrigger value="pdfs"><FileText className="mr-1 h-4 w-4" /> PDFs</TabsTrigger>
           <TabsTrigger value="tests"><ClipboardList className="mr-1 h-4 w-4" /> Tests</TabsTrigger>
           <TabsTrigger value="ai"><Sparkles className="mr-1 h-4 w-4" /> AI Test Generator</TabsTrigger>
+          <TabsTrigger value="content"><Layers className="mr-1 h-4 w-4" /> Content Management</TabsTrigger>
           <TabsTrigger value="performance"><BarChart3 className="mr-1 h-4 w-4" /> Results</TabsTrigger>
           <TabsTrigger value="app"><Smartphone className="mr-1 h-4 w-4" /> App (APK)</TabsTrigger>
           <TabsTrigger value="intro">🎬 App Intro</TabsTrigger>
@@ -71,6 +72,7 @@ export default function Admin() {
           <TestsTab subjects={subjects} chapters={chapters} tests={tests} reload={load} del={del} />
         </TabsContent>
         <TabsContent value="ai" className="pt-4"><AITestGenerator subjects={subjects} chapters={chapters} reload={load} /></TabsContent>
+        <TabsContent value="content" className="pt-4"><Card><CardHeader><CardTitle>Content Management</CardTitle><p className="text-sm text-muted-foreground">Find and manage existing tests and PDFs by subject and chapter. Safe removal retains student history and files.</p></CardHeader><CardContent className="flex flex-wrap gap-3"><Button asChild><Link to="/admin/content?kind=tests"><ClipboardList className="h-4 w-4" />Tests Management</Link></Button><Button asChild variant="outline"><Link to="/admin/content?kind=pdfs"><FileText className="h-4 w-4" />PDFs Management</Link></Button></CardContent></Card></TabsContent>
         <TabsContent value="performance" className="pt-4"><PerformanceTab subjects={subjects} chapters={chapters} performance={performance} reload={load} del={del} /></TabsContent>
         <TabsContent value="app" className="pt-4"><AppTab /></TabsContent>
         <TabsContent value="intro" className="pt-4"><AppIntroTab /></TabsContent>
